@@ -21,6 +21,8 @@ public record SpectatorSnapshotDto(
         int round,
         int totalRounds,
         int phase,
+        Integer truthPoints,
+        Integer liePoints,
         String questionText,
         LobbyDto lobby,
         AnswerProgressDto answerProgress,

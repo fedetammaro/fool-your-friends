@@ -273,6 +273,8 @@ public class GameService {
                     game.getRound(),
                     GamePoints.TOTAL_ROUNDS,
                     game.getPhase(),
+                    GamePoints.TRUTH_POINTS.get(game.getPhase()), // null in the lobby: no phase yet
+                    GamePoints.LIE_POINTS.get(game.getPhase()),
                     questionText,
                     yourAnswer,
                     engine.getStatus() == GameStatus.AWAIT_ANSWERS ? engine.answerProgress() : null,
@@ -305,6 +307,8 @@ public class GameService {
                     game.getRound(),
                     GamePoints.TOTAL_ROUNDS,
                     game.getPhase(),
+                    GamePoints.TRUTH_POINTS.get(game.getPhase()), // null in the lobby: no phase yet
+                    GamePoints.LIE_POINTS.get(game.getPhase()),
                     questionText,
                     engine.toLobbyDto(),
                     engine.getStatus() == GameStatus.AWAIT_ANSWERS ? engine.answerProgress() : null,

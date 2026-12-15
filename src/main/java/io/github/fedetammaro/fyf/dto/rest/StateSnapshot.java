@@ -23,6 +23,8 @@ public record StateSnapshot(
         int round,
         int totalRounds,
         int phase,
+        Integer truthPoints,
+        Integer liePoints,
         String questionText,
         String yourAnswerText,
         AnswerProgressDto answerProgress,
