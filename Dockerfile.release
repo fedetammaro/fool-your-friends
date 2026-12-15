@@ -1,0 +1,10 @@
+# Image published by the release pipeline (.github/workflows/release.yml): the job has
+# already built and tested the jar, so only the runtime is here. This way the
+# multi-arch build (amd64 + arm64) does not run Maven under emulation.
+# The job copies the jar to the context root, because .dockerignore excludes target/.
+# The regular Dockerfile, which compiles inside the image, is for building it yourself.
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY fyf-webapp.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar", "--spring.profiles.active=docker"]

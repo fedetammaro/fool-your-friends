@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>FYF — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <section class="screen">
+      <h1 class="logo">FYF<span class="logo-sub">Admin</span></h1>
+
+      <!-- ADMIN OFF: FYF_ADMIN_PASSWORD not set -->
+      <div id="admin-disabled" class="panel" hidden>
+        <p class="feedback is-error">Pagina admin disattivata: imposta FYF_ADMIN_PASSWORD (almeno 12 caratteri) e riavvia.</p>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="admin-login" class="panel" hidden>
+        <label for="admin-password">Password admin</label>
+        <input id="admin-password" type="password" placeholder="Password" autocomplete="current-password">
+        <button id="btn-admin-login" class="btn btn-primary">Entra</button>
+        <p id="admin-login-feedback" class="feedback"></p>
+      </div>
+
+      <div id="admin-main" class="screen" hidden>
+        <div class="account-bar">
+          <span>Banca domande</span>
+          <button id="btn-admin-logout" class="link-btn">Esci</button>
+        </div>
+
+        <h2>Aggiungi una domanda</h2>
+        <div class="panel">
+          <label for="admin-question">Domanda <span class="label-hint">(usa ___ per lo spazio vuoto)</span></label>
+          <input id="admin-question" type="text" maxlength="500" autocomplete="off">
+          <label for="admin-answer">Risposta corretta</label>
+          <input id="admin-answer" type="text" maxlength="200" autocomplete="off">
+          <button id="btn-admin-add" class="btn btn-primary">Aggiungi</button>
+          <p id="admin-add-feedback" class="feedback"></p>
+        </div>
+
+        <h2>Carica un file</h2>
+        <div class="panel">
+          <label for="admin-file">File di testo UTF-8, una riga per domanda: <code>domanda @@ risposta</code> (righe che iniziano con # ignorate)</label>
+          <input id="admin-file" type="file" accept=".txt,text/plain">
+          <button id="btn-admin-upload" class="btn btn-primary">Carica</button>
+          <p id="admin-upload-feedback" class="feedback"></p>
+        </div>
+
+        <h2 id="admin-count">Domande</h2>
+        <div class="panel">
+          <label for="admin-search">Cerca nel testo</label>
+          <input id="admin-search" type="text" autocomplete="off" placeholder="es. vulcano">
+        </div>
+        <ul id="admin-list" class="player-list admin-list"></ul>
+        <div class="button-row">
+          <button id="btn-admin-prev" class="btn btn-ghost">Precedenti</button>
+          <button id="btn-admin-next" class="btn btn-ghost">Successive</button>
+        </div>
+        <p id="admin-page-info" class="hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

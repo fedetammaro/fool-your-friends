@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FYF — Fool Your Friends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <span class="topbar-code" id="topbar-code"></span>
+    <span class="topbar-round" id="topbar-round"></span>
+    <button class="link-btn voice-toggle" aria-pressed="false" title="Leggi le domande ad alta voce">🔇 Voce</button>
+  </header>
+
+  <main id="app">
+
+    <!-- LOGIN / REGISTRATION -->
+    <section id="screen-login" class="screen" hidden>
+      <h1 class="logo">FYF<span class="logo-sub">Fool Your Friends</span></h1>
+      <p class="tagline">Accedi o registrati: serve per non farti ricapitare le domande che hai già visto.</p>
+
+      <div class="panel">
+        <label for="login-username">Nome utente</label>
+        <input id="login-username" type="text" maxlength="24" placeholder="Nome utente" autocomplete="username">
+
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="Password" autocomplete="current-password">
+
+        <div class="button-row">
+          <button id="btn-login" class="btn btn-primary">Accedi</button>
+          <button id="btn-register" class="btn btn-primary">Registrati</button>
+        </div>
+        <p id="login-feedback" class="feedback"></p>
+      </div>
+
+      <button id="btn-show-spectate" class="link-btn spectate-link">Guarda una partita come spettatore</button>
+
+      <div id="spectate-box" class="panel" hidden>
+        <label for="spectate-code">Codice partita</label>
+        <input id="spectate-code" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" class="code-input">
+        <button id="btn-spectate" class="btn btn-primary">Entra come spettatore</button>
+      </div>
+    </section>
+
+    <!-- HOME: create or join -->
+    <section id="screen-home" class="screen" hidden>
+      <div class="account-bar">
+        <span>Ciao, <strong id="home-username"></strong></span>
+        <span>
+          <button id="btn-stats" class="link-btn">Statistiche</button>
+          · <button id="btn-logout" class="link-btn">Esci</button>
+        </span>
+      </div>
+
+      <h1 class="logo">FYF<span class="logo-sub">Fool Your Friends</span></h1>
+      <p class="tagline">Inventa una bugia credibile. Scopri quella degli altri. Non cadere nella trappola.</p>
+
+      <div class="panel">
+        <label for="home-code">Codice partita <span class="label-hint">(solo per unirti a una partita esistente)</span></label>
+        <input id="home-code" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" class="code-input">
+
+        <div class="button-row">
+          <button id="btn-create" class="btn btn-primary">Crea partita</button>
+          <button id="btn-join" class="btn btn-primary">Unisciti</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="screen-stats" class="screen" hidden>
+      <h2>Le tue statistiche</h2>
+
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-value" id="stat-games">0</span><span class="stat-label">Partite giocate</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-victories">0</span><span class="stat-label">Vittorie</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-winrate">0%</span><span class="stat-label">% vittorie</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-correct">0</span><span class="stat-label">Risposte indovinate</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-total-points">0</span><span class="stat-label">Punti totali</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-avg-points">0</span><span class="stat-label">Media punti/partita</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-best-score">0</span><span class="stat-label">Miglior punteggio</span></div>
+        <div class="stat-box"><span class="stat-value" id="stat-questions-seen">0/0</span><span class="stat-label">Domande viste</span></div>
+      </div>
+
+      <div class="panel">
+        <p id="stat-most-fooled" class="hint"></p>
+        <p id="stat-most-believer" class="hint"></p>
+        <p id="stat-total-fooled" class="hint"></p>
+        <p id="stat-total-believed" class="hint"></p>
+        <p id="stat-last-played" class="hint"></p>
+      </div>
+
+      <button id="btn-stats-back" class="btn btn-primary">Torna alla home</button>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen" hidden>
+      <h2>In attesa dei giocatori</h2>
+      <p class="hint">Condividi il codice partita: chi vuole giocare lo inserisce nel campo "Codice partita" in home e preme Unisciti.</p>
+      <div class="game-code" id="lobby-code"></div>
+
+      <ul id="lobby-players" class="player-list"></ul>
+
+      <button id="btn-start" class="btn btn-primary" hidden>Avvia partita</button>
+      <p id="lobby-wait-msg" class="hint">In attesa che il creatore avvii la partita...</p>
+    </section>
+
+    <!-- QUESTION / ANSWER PHASE -->
+    <section id="screen-answer" class="screen" hidden>
+      <div class="phase-banner" id="answer-phase-banner"></div>
+      <p class="question-text" id="answer-question"></p>
+
+      <div class="panel">
+        <label for="answer-input">Scrivi una bugia credibile</label>
+        <input id="answer-input" type="text" maxlength="200" placeholder="La tua risposta..." autocomplete="off">
+        <button id="btn-submit-answer" class="btn btn-primary">Invia risposta</button>
+        <p id="answer-feedback" class="feedback"></p>
+      </div>
+
+      <p class="hint" id="answer-progress"></p>
+      <button id="btn-skip-answers" class="btn btn-ghost owner-skip" hidden>Vai avanti senza aspettare</button>
+    </section>
+
+    <!-- VOTING PHASE -->
+    <section id="screen-vote" class="screen" hidden>
+      <div class="phase-banner" id="vote-phase-banner"></div>
+      <p class="question-text" id="vote-question"></p>
+      <p class="hint">Qual è la risposta vera? Non puoi votare la tua.</p>
+
+      <ul id="vote-options" class="choice-list"></ul>
+
+      <p class="hint" id="vote-progress"></p>
+      <button id="btn-skip-votes" class="btn btn-ghost owner-skip" hidden>Vai avanti senza aspettare</button>
+    </section>
+
+    <!-- ROUND RESULTS -->
+    <section id="screen-results" class="screen" hidden>
+      <h2>Risultati del round</h2>
+      <p class="correct-answer">La risposta corretta era: <strong id="results-correct"></strong></p>
+
+      <ul id="results-list" class="results-list"></ul>
+
+      <h3>Classifica</h3>
+      <ol id="results-standings" class="standings-list"></ol>
+
+      <button id="btn-next-round" class="btn btn-primary" hidden>Prossimo round</button>
+      <p id="results-wait-msg" class="hint">In attesa che il creatore avanzi al round successivo...</p>
+    </section>
+
+    <!-- END OF GAME -->
+    <section id="screen-end" class="screen" hidden>
+      <h2>Partita finita!</h2>
+      <ol id="end-standings" class="standings-list"></ol>
+
+      <div class="end-awards">
+        <p>🕵️ Miglior detective: <strong id="end-detective"></strong></p>
+        <p>🎭 Miglior bugiardo/a: <strong id="end-liar"></strong></p>
+        <p>🎣 Più boccalone/a: <strong id="end-gullible"></strong></p>
+      </div>
+
+      <div class="panel" id="end-personal-stats"></div>
+
+      <button id="btn-back-home" class="btn btn-primary">Torna alla home</button>
+    </section>
+
+    <!-- SPECTATOR -->
+    <section id="screen-spectator" class="screen spectator-screen" hidden>
+      <div class="spectator-topbar">
+        <span class="spectator-code" id="spectator-code"></span>
+        <span id="spectator-round"></span>
+        <button class="link-btn voice-toggle" aria-pressed="false" title="Leggi le domande ad alta voce">🔇 Voce</button>
+        <button id="btn-spectator-exit" class="link-btn">Esci</button>
+      </div>
+
+      <div id="spectator-lobby" class="spectator-view" hidden>
+        <h1 class="logo spectator-logo">FYF</h1>
+        <p class="spectator-hint">In attesa che la partita inizi...</p>
+        <div class="spectator-qr-wrap">
+          <div id="spectator-qr" class="spectator-qr"></div>
+          <p class="spectator-qr-hint">Inquadra per unirti alla partita</p>
+        </div>
+        <ul id="spectator-lobby-players" class="spectator-roster"></ul>
+      </div>
+
+      <div id="spectator-round-view" class="spectator-view" hidden>
+        <p class="spectator-phase-banner" id="spectator-phase-banner"></p>
+        <p class="spectator-question" id="spectator-question"></p>
+        <p class="spectator-instruction" id="spectator-instruction"></p>
+        <ul id="spectator-choices" class="spectator-choices-list"></ul>
+        <ul id="spectator-roster" class="spectator-roster"></ul>
+      </div>
+
+      <div id="spectator-results-view" class="spectator-view" hidden>
+        <div class="spectator-results-columns">
+          <div>
+            <p class="correct-answer">Risposta corretta: <strong id="spectator-results-correct"></strong></p>
+            <ul id="spectator-results-list" class="results-list"></ul>
+          </div>
+          <div>
+            <h3>Classifica</h3>
+            <ol id="spectator-results-standings" class="standings-list"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div id="spectator-end-view" class="spectator-view" hidden>
+        <h2>Partita finita!</h2>
+        <div class="spectator-results-columns">
+          <ol id="spectator-end-standings" class="standings-list"></ol>
+          <div class="end-awards">
+            <p>🕵️ Miglior detective: <strong id="spectator-end-detective"></strong></p>
+            <p>🎭 Miglior bugiardo/a: <strong id="spectator-end-liar"></strong></p>
+            <p>🎣 Più boccalone/a: <strong id="spectator-end-gullible"></strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <button id="btn-end-game" class="fab-end-game" hidden>Termina partita</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.0.3/qrcode.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

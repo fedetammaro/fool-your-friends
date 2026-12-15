@@ -1,0 +1,29 @@
+# Sample question bank for FYF (Fool Your Friends).
+# Format: question @@ correct answer
+# Written from scratch for this project.
+
+Qual è il fiume più lungo d'Italia? @@ Il Po
+In quale città si trova la Mole Antonelliana? @@ Torino
+Qual è l'osso più lungo del corpo umano? @@ Il femore
+In che anno è caduto il Muro di Berlino? @@ 1989
+Qual è il pianeta più grande del Sistema Solare? @@ Giove
+Chi ha dipinto il soffitto della Cappella Sistina? @@ Michelangelo
+Qual è la capitale dell'Australia? @@ Canberra
+Quanti sono i colori dell'arcobaleno? @@ Sette
+Qual è l'animale terrestre più veloce del mondo? @@ Il ghepardo
+In quale continente si trova il deserto del Sahara? @@ Africa
+Qual è il metallo liquido a temperatura ambiente? @@ Il mercurio
+Chi ha scritto la Divina Commedia? @@ Dante Alighieri
+Qual è la moneta ufficiale del Giappone? @@ Lo yen
+Quante zampe ha un ragno? @@ Otto
+Qual è il vulcano attivo più alto d'Europa? @@ L'Etna
+In quale sport si usa il termine "smash"? @@ Il tennis (o il badminton)
+Qual è l'oceano più esteso del mondo? @@ L'Oceano Pacifico
+Chi ha composto le Quattro Stagioni? @@ Antonio Vivaldi
+Qual è la lingua più parlata al mondo come madrelingua? @@ Il cinese mandarino
+In quale paese si trova Machu Picchu? @@ Perù
+Qual è il numero atomico dell'idrogeno? @@ 1
+Quanti giocatori compongono una squadra di calcio in campo? @@ Undici
+Qual è la stella più vicina alla Terra dopo il Sole? @@ Proxima Centauri
+Chi ha inventato la pila elettrica? @@ Alessandro Volta
+Qual è il paese più popoloso del mondo? @@ L'India

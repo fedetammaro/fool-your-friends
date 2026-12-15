@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: fyf-webapp
+  profiles:
+    # Default: file database, so a jar started by hand does not lose its data at every
+    # restart. "dev" is for mvn spring-boot:run and the tests, "docker" for the
+    # container with MariaDB.
+    active: local
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  # The jar sets every file date to 1980: no Last-Modified (it would give 304 even
+  # after a deploy) and no-cache, so browsers and CDNs never serve old JS/HTML.
+  # Question files uploaded from the admin page: more than enough for thousands of lines.
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+  web:
+    resources:
+      cache:
+        use-last-modified: false
+        cachecontrol:
+          no-cache: true
+
+server:
+  port: 8080
+
+# Admin page (/admin): off until FYF_ADMIN_PASSWORD is set (at least 12 characters).
+fyf:
+  admin:
+    password: ${FYF_ADMIN_PASSWORD:}
+
+---
+# Local development profile: in-memory DB, no external dependencies.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:fyf;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+# Default profile for the jar: file-based H2 in ./data (FYF_DATA_DIR to move it),
+# no external services. No H2 console: this is a real instance, not a development one.
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:file:${FYF_DATA_DIR:./data}/fyf
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+---
+# Profile used in the Docker container: persistent MariaDB.
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:mariadb}:${DB_PORT:3306}/${DB_NAME:fyf}
+    username: ${DB_USER:fyf}
+    password: ${DB_PASSWORD:fyf}
+    driver-class-name: org.mariadb.jdbc.Driver

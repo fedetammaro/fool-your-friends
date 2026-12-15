@@ -1,0 +1,38 @@
+services:
+  fyf-webapp:
+    build: .
+    container_name: fyf-webapp
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: fyf-mariadb
+      DB_PORT: 3306
+      DB_NAME: fyf
+      DB_USER: fyf
+      DB_PASSWORD: ${FYF_DB_PASSWORD:-changeme}
+      FYF_ADMIN_PASSWORD: ${FYF_ADMIN_PASSWORD:-}   # empty = admin page disabled
+    depends_on:
+      - fyf-mariadb
+    networks:
+      - fyf-net
+
+  fyf-mariadb:
+    image: mariadb:11
+    container_name: fyf-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: fyf
+      MARIADB_USER: fyf
+      MARIADB_PASSWORD: ${FYF_DB_PASSWORD:-changeme}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - fyf-db-data:/var/lib/mysql
+    networks:
+      - fyf-net
+
+networks:
+  fyf-net:
+
+volumes:
+  fyf-db-data:
