@@ -6,12 +6,13 @@ make up a believable lie, then try to spot the truth among everyone else's.
 FYF started as a web conversion of a Telegram bot: same game engine, served
 over REST + WebSocket instead of private chats.
 
-> The interface and the sample questions are currently in Italian.
+> Questions can be in Italian or English. The interface is currently in Italian.
 
 ## How a game works
 
-- One player creates a game and gets a 5-character code; at least two players
-  are needed to start.
+- One player creates a game, choosing whether its questions are in Italian or
+  English, and gets a 5-character code; at least two players are needed to
+  start.
 - The others join from their own phones with that code.
 - There are 9 rounds in 3 phases. Each round shows a question, everyone writes
   a believable lie, then everyone votes for the answer they think is true among
@@ -85,10 +86,11 @@ let a proxy or CDN override that header.
 
 ## Question bank
 
-`src/main/resources/questions-seed-it.txt` and `questions-seed-en.txt` contain 25 sample questions each. They are
-loaded at startup whenever the database has no questions, so if you delete
-*all* of them they come back at the next restart. To add your own, use the
-admin page.
+`questions-seed-it.txt` and `questions-seed-en.txt` (in `src/main/resources/`)
+contain 25 sample questions each. At startup, each language with no questions at
+all gets its sample file, so if you delete *all* the questions of a language the
+samples come back at the next restart. Until then, games in that language cannot
+be created. To add your own questions, use the admin page.
 
 ## Admin page
 
@@ -102,21 +104,22 @@ game links to it: open it directly.
 - **Access:** the password stays only in the browser tab (`sessionStorage`,
   forgotten when the tab closes) and travels in the `X-Admin-Password` header,
   never in the URL. The server checks it on every call.
-- **Adding a question:** question (up to 500 characters, `___` for the blank)
-  and correct answer (up to 200).
-- **Uploading a file:** UTF-8, at most 1 MB, one question per line:
+- **Adding a question:** question (up to 500 characters, `___` for the blank),
+  correct answer (up to 200) and language.
+- **Uploading a file:** choose the language of its questions. UTF-8, at most
+  1 MB, one question per line:
 
   ```
   # Lines starting with # and empty lines are ignored
   What is the capital of Australia? @@ Canberra
   ```
 
-  Questions already in the bank are skipped (same text, ignoring case and
-  surrounding spaces), including repetitions within the file. Invalid lines
+  Questions already in the bank are skipped (same language and same text,
+  ignoring case and surrounding spaces), including repetitions within the file. Invalid lines
   (no `@@`, more than one `@@`, an empty or too long part) are reported by line
   number, and the rest of the file is still loaded. A file that is not UTF-8 is
   refused.
-- **List:** 20 questions per page, newest first, with text search. Deleting a
+- **List:** 20 questions per page, newest first, with text search and a language filter. Deleting a
   question does not affect a game in progress that still has it in its deck.
 
 ## Accounts and statistics
@@ -154,8 +157,8 @@ round ends.
 ## Voice
 
 The "Voce" button in the top bar reads each new question aloud, in a randomly
-chosen style. It uses the browser's speech synthesis, so it depends on the
-device having an Italian voice. It is off by default and has to be turned on
+chosen style, in the language of the game. It uses the browser's speech
+synthesis, so it depends on the device having a voice for that language. It is off by default and has to be turned on
 again after a page reload, because browsers only let a page speak after a tap.
 It works best turned on only on the TV.
 
@@ -186,7 +189,7 @@ src/main/java/io/github/fedetammaro/fyf/
   config/      – WebSocket and web configuration
 src/main/resources/
   static/      – frontend: vanilla HTML/CSS/JS with no build step
-  application.yml, questions-seed.txt
+  application.yml, questions-seed-it.txt, questions-seed-en.txt
 src/test/java/ – tests, run with `mvn test`
 ```
 

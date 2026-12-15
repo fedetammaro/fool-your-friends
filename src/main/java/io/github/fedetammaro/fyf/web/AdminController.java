@@ -3,6 +3,7 @@ package io.github.fedetammaro.fyf.web;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionDto;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionPageDto;
 import io.github.fedetammaro.fyf.dto.rest.UploadReportDto;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.service.QuestionAdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,7 +29,7 @@ import java.io.IOException;
 @RequestMapping("/api/admin/questions")
 public class AdminController {
 
-    public record NewQuestionRequest(String text, String correctAnswer) {
+    public record NewQuestionRequest(String text, String correctAnswer, Language language) {
     }
 
     private final QuestionAdminService questionAdminService;
@@ -39,19 +40,21 @@ public class AdminController {
 
     @GetMapping
     public AdminQuestionPageDto list(@RequestParam(defaultValue = "") String q,
+                                     @RequestParam(required = false) Language language,
                                      @RequestParam(defaultValue = "0") int page) {
-        return questionAdminService.list(q, page);
+        return questionAdminService.list(q, language, page);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AdminQuestionDto add(@RequestBody NewQuestionRequest request) {
-        return questionAdminService.add(request.text(), request.correctAnswer());
+        return questionAdminService.add(request.text(), request.correctAnswer(), request.language());
     }
 
     @PostMapping("/upload")
-    public UploadReportDto upload(@RequestPart("file") MultipartFile file) throws IOException {
-        return questionAdminService.importFile(file.getBytes());
+    public UploadReportDto upload(@RequestPart("file") MultipartFile file,
+                                  @RequestParam Language language) throws IOException {
+        return questionAdminService.importFile(file.getBytes(), language);
     }
 
     @DeleteMapping("/{id}")

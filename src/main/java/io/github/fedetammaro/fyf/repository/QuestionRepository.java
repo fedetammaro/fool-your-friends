@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface QuestionRepository extends JpaRepository<Question, Long> {
@@ -17,7 +18,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 
     boolean existsByLanguage(Language language);
 
-    Page<Question> findByTextContainingIgnoreCase(String text, Pageable pageable);
+    Page<Question> findByTextContainingIgnoreCaseAndLanguageIn(
+            String text, Collection<Language> languages, Pageable pageable);
 
     /**
      * Removes the question from the "already seen" ones of every account:

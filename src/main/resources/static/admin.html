@@ -40,6 +40,11 @@
           <input id="admin-question" type="text" maxlength="500" autocomplete="off">
           <label for="admin-answer">Risposta corretta</label>
           <input id="admin-answer" type="text" maxlength="200" autocomplete="off">
+          <label for="admin-language">Lingua</label>
+          <select id="admin-language">
+            <option value="it">Italiano</option>
+            <option value="en">English</option>
+          </select>
           <button id="btn-admin-add" class="btn btn-primary">Aggiungi</button>
           <p id="admin-add-feedback" class="feedback"></p>
         </div>
@@ -48,6 +53,11 @@
         <div class="panel">
           <label for="admin-file">File di testo UTF-8, una riga per domanda: <code>domanda @@ risposta</code> (righe che iniziano con # ignorate)</label>
           <input id="admin-file" type="file" accept=".txt,text/plain">
+          <label for="admin-file-language">Lingua delle domande nel file</label>
+          <select id="admin-file-language">
+            <option value="it">Italiano</option>
+            <option value="en">English</option>
+          </select>
           <button id="btn-admin-upload" class="btn btn-primary">Carica</button>
           <p id="admin-upload-feedback" class="feedback"></p>
         </div>
@@ -56,6 +66,12 @@
         <div class="panel">
           <label for="admin-search">Cerca nel testo</label>
           <input id="admin-search" type="text" autocomplete="off" placeholder="es. vulcano">
+          <label for="admin-filter-language">Lingua</label>
+          <select id="admin-filter-language">
+            <option value="">Tutte</option>
+            <option value="it">Italiano</option>
+            <option value="en">English</option>
+          </select>
         </div>
         <ul id="admin-list" class="player-list admin-list"></ul>
         <div class="button-row">
