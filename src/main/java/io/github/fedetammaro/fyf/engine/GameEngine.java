@@ -180,7 +180,7 @@ public class GameEngine {
         }
         questionsPool.addAll(questionRepository.findByLanguage(game.getLanguage()));
         if (questionsPool.isEmpty()) {
-            throw new IllegalStateException("Non ci sono domande nella lingua di questa partita");
+            throw new IllegalStateException("NO_QUESTIONS");
         }
         Collections.shuffle(questionsPool);
     }
@@ -262,7 +262,7 @@ public class GameEngine {
 
     public boolean submitChoice(Player voter, int index) {
         if (index < 0 || index >= currentChoiceAnswers.size()) {
-            throw new IllegalArgumentException("Indice di scelta non valido");
+            throw new IllegalArgumentException("INVALID_CHOICE");
         }
         boolean updated = game.getChoices().containsKey(voter);
         game.addChoice(voter, currentChoiceAnswers.get(index));

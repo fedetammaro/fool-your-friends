@@ -20,7 +20,6 @@ import org.springframework.util.LinkedMultiValueMap;
 import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -56,7 +55,7 @@ class AdminControllerTest {
             mvc.perform(get(QUESTIONS)).andExpect(status().isUnauthorized());
             mvc.perform(get(QUESTIONS).header(HEADER, "   ")).andExpect(status().isUnauthorized());
             mvc.perform(get(QUESTIONS).header(HEADER, "wrong-password!")).andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Password admin errata"));
+                    .andExpect(jsonPath("$.code").value("ADMIN_PASSWORD_WRONG"));
             mvc.perform(get(QUESTIONS).header(HEADER, PASSWORD))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.items").isArray())
@@ -136,7 +135,7 @@ class AdminControllerTest {
 
             mvc.perform(multipart(QUESTIONS + "/upload").file(file).param("language", "it").header(HEADER, PASSWORD))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message").value(containsString("UTF-8")));
+                    .andExpect(jsonPath("$.code").value("FILE_NOT_UTF8"));
         }
 
         @Test

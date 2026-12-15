@@ -32,7 +32,7 @@ public class AdminAccess {
     public AdminAccess(@Value("${fyf.admin.password:}") String password) {
         boolean longEnough = password != null && password.length() >= MIN_LENGTH;
         if (password != null && !password.isEmpty() && !longEnough) {
-            log.warn("FYF_ADMIN_PASSWORD è più corta di {} caratteri: pagina admin disattivata", MIN_LENGTH);
+            log.warn("FYF_ADMIN_PASSWORD is shorter than {} characters: the admin page is off", MIN_LENGTH);
         }
         this.passwordHash = longEnough ? sha256(password) : null;
     }
@@ -48,12 +48,12 @@ public class AdminAccess {
      */
     public void check(String suppliedPassword) {
         if (!isEnabled()) {
-            throw new NoSuchElementException("Pagina non trovata");
+            throw new NoSuchElementException("ADMIN_OFF");
         }
         // Constant-time comparison of the hashes: neither the content nor the length leaks
         // through timing.
         if (suppliedPassword == null || !MessageDigest.isEqual(passwordHash, sha256(suppliedPassword))) {
-            throw new AdminUnauthorizedException("Password admin errata");
+            throw new AdminUnauthorizedException("ADMIN_PASSWORD_WRONG");
         }
     }
 
@@ -61,7 +61,7 @@ public class AdminAccess {
         try {
             return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 non disponibile nella JVM", e);
+            throw new IllegalStateException("SHA-256 is not available in this JVM", e);
         }
     }
 }

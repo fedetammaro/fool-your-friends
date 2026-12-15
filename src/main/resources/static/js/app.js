@@ -19,12 +19,239 @@
 
   /** Name of each language, and how the voice reads a question in it. */
   const LANGUAGES = {
-    it: { name: "Italiano", speech: "it-IT", voiceMissing: "Nessuna voce italiana su questo dispositivo", voiceOn: "Voce attivata!" },
-    en: { name: "English", speech: "en-US", voiceMissing: "Nessuna voce inglese su questo dispositivo", voiceOn: "Voice on!" },
+    it: { name: "Italiano", speech: "it-IT", voiceOn: "Voce attivata!" },
+    en: { name: "English", speech: "en-US", voiceOn: "Voice on!" },
   };
 
   /** Language of the questions in the current game: the voice follows it. */
   let gameLanguage = "it";
+
+  /** Until a game language is chosen by hand, the home screen proposes the language of the screens. */
+  let gameLanguagePicked = false;
+
+  /** Texts of the screens, by language: see i18n.js. The keys "error.CODE" are the codes sent by the server. */
+  const TEXTS = {
+    it: {
+      "language.switch": "English",
+      "voice.title": "Leggi le domande ad alta voce",
+      "voice.off": "🔇 Voce",
+      "voice.on": "🔊 Voce",
+      "voice.missing.it": "Nessuna voce italiana su questo dispositivo",
+      "voice.missing.en": "Nessuna voce inglese su questo dispositivo",
+      "common.gameCode": "Codice partita",
+      "common.exit": "Esci",
+      "common.backHome": "Torna alla home",
+      "common.standings": "Classifica",
+      "common.gameOver": "Partita finita!",
+      "common.skip": "Vai avanti senza aspettare",
+      "common.questionsIn": "Domande in: {language}",
+      "login.tagline": "Accedi o registrati: serve per non farti ricapitare le domande che hai già visto.",
+      "login.username": "Nome utente",
+      "login.password": "Password",
+      "login.login": "Accedi",
+      "login.register": "Registrati",
+      "login.missing": "Inserisci nome utente e password",
+      "login.toJoin": "Accedi o registrati per unirti alla partita {code}",
+      "spectate.show": "Guarda una partita come spettatore",
+      "spectate.enter": "Entra come spettatore",
+      "home.hello": "Ciao, ",
+      "home.stats": "Statistiche",
+      "home.logout": "Esci",
+      "home.tagline": "Inventa una bugia credibile. Scopri quella degli altri. Non cadere nella trappola.",
+      "home.codeHint": "(solo per unirti a una partita esistente)",
+      "home.questionLanguage": "Lingua delle domande",
+      "home.questionLanguageHint": "(solo per creare una partita)",
+      "home.create": "Crea partita",
+      "home.join": "Unisciti",
+      "home.codeMissing": "Inserisci il codice partita",
+      "stats.heading": "Le tue statistiche",
+      "stats.games": "Partite giocate",
+      "stats.victories": "Vittorie",
+      "stats.winRate": "% vittorie",
+      "stats.correct": "Risposte indovinate",
+      "stats.totalPoints": "Punti totali",
+      "stats.averagePoints": "Media punti/partita",
+      "stats.best": "Miglior punteggio",
+      "stats.seen": "Domande viste",
+      "stats.mostFooled": "Chi hai ingannato di più: {name} ({count} volte)",
+      "stats.nobodyFooled": "Non hai ancora ingannato nessuno!",
+      "stats.mostBelieved": "A chi hai creduto di più: {name} ({count} volte)",
+      "stats.neverFooled": "Non ti sei ancora fatto/a fregare!",
+      "stats.totalFooled": "Totale volte in cui hai ingannato qualcuno: {count}",
+      "stats.totalBelieved": "Totale volte in cui sei cascato/a in una bugia: {count}",
+      "stats.lastPlayed": "Ultima partita: {date}",
+      "stats.neverPlayed": "Non hai ancora giocato nessuna partita",
+      "lobby.heading": "In attesa dei giocatori",
+      "lobby.hint": "Condividi il codice partita: chi vuole giocare lo inserisce nel campo \"Codice partita\" in home e preme Unisciti.",
+      "lobby.start": "Avvia partita",
+      "lobby.wait": "In attesa che il creatore avvii la partita...",
+      "lobby.creator": " · creatore",
+      "round.info": "Round {round}/{total} · fase {phase}",
+      "round.points": "Verità: {truth} punti · Bugie: {lie} punti",
+      "round.newPhase": "Nuova fase {phase}! Verità: {truth} punti · Bugie: {lie} punti",
+      "answer.label": "Scrivi una bugia credibile",
+      "answer.placeholder": "La tua risposta...",
+      "answer.send": "Invia risposta",
+      "answer.progress": "Hanno risposto {count}/{total}: {names}",
+      "answer.NEW": "Risposta registrata!",
+      "answer.EDIT": "Risposta modificata!",
+      "answer.DUPLICATED": "Qualcuno ha già risposto la stessa cosa: cambia risposta!",
+      "answer.CORRECT": "Ehm... quella è la risposta corretta! Mettine un'altra e ricordatelo al momento del voto...",
+      "vote.hint": "Qual è la risposta vera? Non puoi votare la tua.",
+      "vote.progress": "Hanno votato {count}/{total}",
+      "results.heading": "Risultati del round",
+      "results.correct": "La risposta corretta era: ",
+      "results.next": "Prossimo round",
+      "results.wait": "In attesa che il creatore avanzi al round successivo...",
+      "results.guessed": "{voter} ha indovinato la verità (+{points})",
+      "results.fooled": "{voter} è cascato/a nella bugia di {liar} (\"{answer}\") · +{points} a {liar}",
+      "end.detective": "🕵️ Miglior detective: ",
+      "end.liar": "🎭 Miglior bugiardo/a: ",
+      "end.gullible": "🎣 Più boccalone/a: ",
+      "end.youFooled": "Chi hai ingannato di più:",
+      "end.youFooledNobody": "Nessuno per ora!",
+      "end.youBelieved": "A chi hai creduto di più:",
+      "end.youBelievedNobody": "Non ti sei fatto/a fregare!",
+      "end.button": "Termina partita",
+      "end.confirm": "Annullare la partita per tutti?",
+      "end.cancelled": "La partita è stata annullata dal creatore",
+      "spectator.waitStart": "In attesa che la partita inizi...",
+      "spectator.qr": "Inquadra per unirti alla partita",
+      "spectator.writing": "I giocatori stanno scrivendo la loro bugia...",
+      "spectator.voting": "In attesa dei voti...",
+      "error.USERNAME_TAKEN": "Nome utente già in uso, scegline un altro",
+      "error.BAD_CREDENTIALS": "Nome utente o password errati",
+      "error.LOGIN_REQUIRED": "Devi effettuare l'accesso",
+      "error.SESSION_EXPIRED": "Sessione scaduta: rifai l'accesso",
+      "error.USERNAME_EMPTY": "Il nome utente non può essere vuoto",
+      "error.USERNAME_LENGTH": "Il nome utente deve avere tra 3 e 24 caratteri",
+      "error.PASSWORD_TOO_SHORT": "La password deve avere almeno 4 caratteri",
+      "error.GAME_NOT_FOUND": "Partita non trovata",
+      "error.NOT_IN_GAME": "Non fai parte di questa partita",
+      "error.ALREADY_STARTED": "La partita è già iniziata, non puoi più unirti",
+      "error.NOT_OWNER": "Solo il creatore della partita può farlo",
+      "error.NEED_TWO_PLAYERS": "Servono almeno 2 giocatori per iniziare",
+      "error.WRONG_PHASE": "Non è il momento: la partita è in un'altra fase",
+      "error.ANSWER_EMPTY": "La risposta non può essere vuota",
+      "error.ANSWER_TOO_LONG": "La risposta può avere al massimo 200 caratteri",
+      "error.OWN_ANSWER": "Non puoi votare la tua stessa risposta!",
+      "error.INVALID_CHOICE": "Questa risposta non esiste",
+      "error.NO_QUESTIONS": "Non ci sono domande in questa lingua",
+      "error.LANGUAGE_REQUIRED": "Scegli la lingua delle domande",
+      "error.INVALID_REQUEST": "Richiesta non valida",
+      "error.INTERNAL": "Qualcosa è andato storto: controlla la connessione e riprova",
+    },
+    en: {
+      "language.switch": "Italiano",
+      "voice.title": "Read the questions aloud",
+      "voice.off": "🔇 Voice",
+      "voice.on": "🔊 Voice",
+      "voice.missing.it": "No Italian voice on this device",
+      "voice.missing.en": "No English voice on this device",
+      "common.gameCode": "Game code",
+      "common.exit": "Exit",
+      "common.backHome": "Back to home",
+      "common.standings": "Standings",
+      "common.gameOver": "Game over!",
+      "common.skip": "Go on without waiting",
+      "common.questionsIn": "Questions in: {language}",
+      "login.tagline": "Log in or sign up, so you don't get questions you have already seen.",
+      "login.username": "Username",
+      "login.password": "Password",
+      "login.login": "Log in",
+      "login.register": "Sign up",
+      "login.missing": "Enter your username and password",
+      "login.toJoin": "Log in or sign up to join game {code}",
+      "spectate.show": "Watch a game as a spectator",
+      "spectate.enter": "Watch",
+      "home.hello": "Hi, ",
+      "home.stats": "Statistics",
+      "home.logout": "Log out",
+      "home.tagline": "Make up a believable lie. Spot everyone else's. Don't fall into the trap.",
+      "home.codeHint": "(only to join an existing game)",
+      "home.questionLanguage": "Language of the questions",
+      "home.questionLanguageHint": "(only to create a game)",
+      "home.create": "Create game",
+      "home.join": "Join",
+      "home.codeMissing": "Enter the game code",
+      "stats.heading": "Your statistics",
+      "stats.games": "Games played",
+      "stats.victories": "Victories",
+      "stats.winRate": "Win rate",
+      "stats.correct": "Correct guesses",
+      "stats.totalPoints": "Total points",
+      "stats.averagePoints": "Average points/game",
+      "stats.best": "Best score",
+      "stats.seen": "Questions seen",
+      "stats.mostFooled": "Who you fooled the most: {name} ({count}×)",
+      "stats.nobodyFooled": "You haven't fooled anyone yet!",
+      "stats.mostBelieved": "Who you believed the most: {name} ({count}×)",
+      "stats.neverFooled": "Nobody has fooled you yet!",
+      "stats.totalFooled": "Times you fooled someone: {count}",
+      "stats.totalBelieved": "Times you fell for a lie: {count}",
+      "stats.lastPlayed": "Last game: {date}",
+      "stats.neverPlayed": "You haven't played any games yet",
+      "lobby.heading": "Waiting for players",
+      "lobby.hint": "Share the game code: to play, enter it under \"Game code\" on the home screen and press Join.",
+      "lobby.start": "Start game",
+      "lobby.wait": "Waiting for the creator to start the game...",
+      "lobby.creator": " · creator",
+      "round.info": "Round {round}/{total} · phase {phase}",
+      "round.points": "Truth: {truth} points · Lies: {lie} points",
+      "round.newPhase": "New phase {phase}! Truth: {truth} points · Lies: {lie} points",
+      "answer.label": "Write a believable lie",
+      "answer.placeholder": "Your answer...",
+      "answer.send": "Send answer",
+      "answer.progress": "Answered {count}/{total}: {names}",
+      "answer.NEW": "Answer saved!",
+      "answer.EDIT": "Answer changed!",
+      "answer.DUPLICATED": "Someone already gave the same answer: change yours!",
+      "answer.CORRECT": "Um... that's the correct answer! Write another one, and remember this when it's time to vote...",
+      "vote.hint": "Which answer is true? You can't vote for your own.",
+      "vote.progress": "Voted {count}/{total}",
+      "results.heading": "Round results",
+      "results.correct": "The correct answer was: ",
+      "results.next": "Next round",
+      "results.wait": "Waiting for the creator to start the next round...",
+      "results.guessed": "{voter} found the truth (+{points})",
+      "results.fooled": "{voter} fell for {liar}'s lie (\"{answer}\") · +{points} to {liar}",
+      "end.detective": "🕵️ Best detective: ",
+      "end.liar": "🎭 Best liar: ",
+      "end.gullible": "🎣 Most gullible: ",
+      "end.youFooled": "Who you fooled the most:",
+      "end.youFooledNobody": "Nobody this time!",
+      "end.youBelieved": "Who you believed the most:",
+      "end.youBelievedNobody": "Nobody fooled you!",
+      "end.button": "End game",
+      "end.confirm": "Cancel the game for everyone?",
+      "end.cancelled": "The creator cancelled the game",
+      "spectator.waitStart": "Waiting for the game to start...",
+      "spectator.qr": "Scan to join the game",
+      "spectator.writing": "The players are writing their lies...",
+      "spectator.voting": "Waiting for the votes...",
+      "error.USERNAME_TAKEN": "That username is taken, choose another one",
+      "error.BAD_CREDENTIALS": "Wrong username or password",
+      "error.LOGIN_REQUIRED": "You need to log in",
+      "error.SESSION_EXPIRED": "Session expired: log in again",
+      "error.USERNAME_EMPTY": "The username can't be empty",
+      "error.USERNAME_LENGTH": "The username must have 3 to 24 characters",
+      "error.PASSWORD_TOO_SHORT": "The password must have at least 4 characters",
+      "error.GAME_NOT_FOUND": "Game not found",
+      "error.NOT_IN_GAME": "You are not in this game",
+      "error.ALREADY_STARTED": "The game has already started, you can't join any more",
+      "error.NOT_OWNER": "Only the creator of the game can do that",
+      "error.NEED_TWO_PLAYERS": "You need at least 2 players to start",
+      "error.WRONG_PHASE": "Not now: the game is in another phase",
+      "error.ANSWER_EMPTY": "The answer can't be empty",
+      "error.ANSWER_TOO_LONG": "The answer can have at most 200 characters",
+      "error.OWN_ANSWER": "You can't vote for your own answer!",
+      "error.INVALID_CHOICE": "That answer does not exist",
+      "error.NO_QUESTIONS": "There are no questions in this language",
+      "error.LANGUAGE_REQUIRED": "Choose the language of the questions",
+      "error.INVALID_REQUEST": "Invalid request",
+      "error.INTERNAL": "Something went wrong: check your connection and try again",
+    },
+  };
 
   let stompClient = null;
 
@@ -53,13 +280,29 @@
     btn.hidden = !(session.isOwner && gameScreens);
   }
 
-  function showToast(message, isError) {
+  function showToast(key, isError) {
     const toast = $("toast");
-    toast.textContent = message;
+    I18n.set(toast, key);
     toast.classList.toggle("is-error", !!isError);
     toast.hidden = false;
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => (toast.hidden = true), 3500);
+  }
+
+  function setFeedback(id, key, kind, values) {
+    const el = $(id);
+    if (key) {
+      I18n.set(el, key, values);
+    } else {
+      I18n.clear(el);
+    }
+    el.className = "feedback" + (kind ? " is-" + kind : "");
+  }
+
+  /** Text for a failed request; without a known code (network down, server error) a generic one. */
+  function errorKey(e) {
+    const key = "error." + e.code;
+    return I18n.has(key) ? key : "error.INTERNAL";
   }
 
   function saveSession() {
@@ -94,8 +337,37 @@
     $("topbar-code").textContent = session.code;
   }
 
-  function setRoundInfo(round, totalRounds, phase) {
-    $("topbar-round").textContent = round ? `Round ${round}/${totalRounds} · fase ${phase}` : "";
+  function setRoundInfo(elementId, round, total, phase) {
+    if (round) {
+      I18n.set($(elementId), "round.info", { round, total, phase });
+    } else {
+      I18n.clear($(elementId));
+    }
+  }
+
+  function setPhaseBanner(elementId, dto) {
+    I18n.set($(elementId), dto.newPhase ? "round.newPhase" : "round.points",
+      { phase: dto.phase, truth: dto.truthPoints, lie: dto.liePoints });
+  }
+
+  function appendCreatorLabel(li) {
+    const label = document.createElement("span");
+    label.className = "creator-label";
+    I18n.set(label, "lobby.creator");
+    li.appendChild(label);
+  }
+
+  function renderResultEntries(elementId, entries) {
+    const list = $(elementId);
+    list.innerHTML = "";
+    entries.forEach((entry) => {
+      const li = document.createElement("li");
+      li.className = entry.guessedCorrectly ? "correct" : "fooled";
+      I18n.set(li, entry.guessedCorrectly ? "results.guessed" : "results.fooled", {
+        voter: entry.voterName, points: entry.pointsAwarded, liar: entry.deceivedByName, answer: entry.chosenText,
+      });
+      list.appendChild(li);
+    });
   }
 
   async function api(method, path, body, token) {
@@ -114,14 +386,13 @@
     });
 
     if (!res.ok) {
-      let message = "Errore imprevisto";
+      const error = new Error(`HTTP ${res.status}`);
       try {
-        const err = await res.json();
-        message = err.message || message;
+        error.code = (await res.json()).code;
       } catch (ignored) {
         // response without a JSON body
       }
-      throw new Error(message);
+      throw error;
     }
 
     if (res.status === 204) {
@@ -183,13 +454,13 @@
         renderGameEnd(payload);
         break;
       case "GAME_CANCELLED":
-        showToast(payload.message || "Partita annullata", true);
+        showToast("end.cancelled", true);
         clearSession();
         updateTopbar();
         showScreen("screen-home");
         break;
       default:
-        console.warn("Evento sconosciuto:", type, payload);
+        console.warn("Unknown event:", type, payload);
     }
   }
 
@@ -198,7 +469,7 @@
   // New compared with the original bot (Telegram read nothing). It uses the browser's
   // speech synthesis, so there is no load on the server or the network.
   // Off by default and not remembered across page loads: browsers only let a page speak
-  // after the user taps it, and the tap on the "Voce" button is exactly that.
+  // after the user taps it, and the tap on the voice button is exactly that.
   // ---------------------------------------------------------------------
 
   const VOICE_STYLES = [
@@ -231,12 +502,12 @@
 
   function toggleVoice() {
     if (!voiceOn && !gameVoice()) {
-      showToast(LANGUAGES[gameLanguage].voiceMissing, true);
+      showToast("voice.missing." + gameLanguage, true);
       return;
     }
     voiceOn = !voiceOn;
     document.querySelectorAll(".voice-toggle").forEach((b) => {
-      b.textContent = voiceOn ? "🔊 Voce" : "🔇 Voce";
+      I18n.set(b, voiceOn ? "voice.on" : "voice.off");
       b.setAttribute("aria-pressed", String(voiceOn));
     });
     if (voiceOn) {
@@ -257,10 +528,6 @@
     document.querySelectorAll(".spectator-view").forEach((el) => (el.hidden = el.id !== id));
   }
 
-  function setSpectatorRoundInfo(round, totalRounds, phase) {
-    $("spectator-round").textContent = round ? `Round ${round}/${totalRounds} · fase ${phase}` : "";
-  }
-
   async function enterSpectator(code, options) {
     const silent = options && options.silent;
     try {
@@ -279,7 +546,7 @@
     } catch (e) {
       localStorage.removeItem(SPECTATE_KEY);
       if (!silent) {
-        showToast(e.message, true);
+        showToast(errorKey(e), true);
       }
       return false;
     }
@@ -352,7 +619,7 @@
         spectator.answeredNames = new Set();
         spectator.votedNames = new Set();
         spectator.phaseKind = "answers";
-        setSpectatorRoundInfo(payload.round, payload.totalRounds, payload.phase);
+        setRoundInfo("spectator-round", payload.round, payload.totalRounds, payload.phase);
         renderSpectatorRoundBanner(payload);
         speakQuestion(payload.questionText);
         $("spectator-choices").innerHTML = "";
@@ -366,7 +633,7 @@
       case "CHOICES_READY":
         spectator.phaseKind = "choices";
         spectator.votedNames = new Set();
-        $("spectator-instruction").textContent = "In attesa dei voti...";
+        I18n.set($("spectator-instruction"), "spectator.voting");
         renderSpectatorChoices(payload);
         renderSpectatorRoster();
         break;
@@ -383,18 +650,18 @@
         showSpectatorView("spectator-end-view");
         break;
       case "GAME_CANCELLED":
-        showToast(payload.message || "Partita annullata", true);
+        showToast("end.cancelled", true);
         exitSpectator();
         break;
       default:
-        console.warn("Evento sconosciuto:", type, payload);
+        console.warn("Unknown event:", type, payload);
     }
   }
 
   function renderSpectatorSnapshot(snap) {
     gameLanguage = snap.lobby.language;
     spectator.players = snap.lobby.players;
-    setSpectatorRoundInfo(snap.round, snap.totalRounds, snap.phase);
+    setRoundInfo("spectator-round", snap.round, snap.totalRounds, snap.phase);
 
     switch (snap.status) {
       case "JOINING":
@@ -403,9 +670,9 @@
       case "AWAIT_ANSWERS":
         spectator.phaseKind = "answers";
         spectator.answeredNames = new Set(snap.answerProgress ? snap.answerProgress.answeredNames : []);
-        $("spectator-phase-banner").textContent = "";
+        I18n.clear($("spectator-phase-banner"));
         $("spectator-question").textContent = snap.questionText;
-        $("spectator-instruction").textContent = "I giocatori stanno scrivendo la loro bugia...";
+        I18n.set($("spectator-instruction"), "spectator.writing");
         $("spectator-choices").innerHTML = "";
         renderSpectatorRoster();
         showSpectatorView("spectator-round-view");
@@ -413,9 +680,9 @@
       case "AWAIT_CHOICES":
         spectator.phaseKind = "choices";
         spectator.votedNames = new Set(snap.voteProgress ? snap.voteProgress.votedNames : []);
-        $("spectator-phase-banner").textContent = "";
+        I18n.clear($("spectator-phase-banner"));
         $("spectator-question").textContent = snap.questionText;
-        $("spectator-instruction").textContent = "In attesa dei voti...";
+        I18n.set($("spectator-instruction"), "spectator.voting");
         if (snap.choices) {
           renderSpectatorChoices(snap.choices);
         }
@@ -436,25 +703,26 @@
   }
 
   function renderSpectatorLobby(lobby) {
-    $("spectator-language").textContent = `Domande in: ${LANGUAGES[lobby.language].name}`;
+    I18n.set($("spectator-language"), "common.questionsIn", { language: LANGUAGES[lobby.language].name });
     spectator.players = lobby.players;
     const ul = $("spectator-lobby-players");
     ul.innerHTML = "";
     lobby.players.forEach((p) => {
       const li = document.createElement("li");
       li.className = "roster-pill";
-      li.textContent = p.name + (p.name === lobby.ownerName ? " · creatore" : "");
+      li.textContent = p.name;
+      if (p.name === lobby.ownerName) {
+        appendCreatorLabel(li);
+      }
       ul.appendChild(li);
     });
     showSpectatorView("spectator-lobby");
   }
 
   function renderSpectatorRoundBanner(dto) {
-    $("spectator-phase-banner").textContent = dto.newPhase
-      ? `Nuova fase ${dto.phase}! Verità: ${dto.truthPoints} punti · Bugie: ${dto.liePoints} punti`
-      : `Verità: ${dto.truthPoints} punti · Bugie: ${dto.liePoints} punti`;
+    setPhaseBanner("spectator-phase-banner", dto);
     $("spectator-question").textContent = dto.questionText;
-    $("spectator-instruction").textContent = "I giocatori stanno scrivendo la loro bugia...";
+    I18n.set($("spectator-instruction"), "spectator.writing");
   }
 
   function renderSpectatorRoster() {
@@ -487,20 +755,7 @@
   function renderSpectatorResults(dto) {
     $("spectator-results-correct").textContent = dto.correctAnswer;
 
-    const list = $("spectator-results-list");
-    list.innerHTML = "";
-    dto.entries.forEach((entry) => {
-      const li = document.createElement("li");
-      if (entry.guessedCorrectly) {
-        li.className = "correct";
-        li.textContent = `${entry.voterName} ha indovinato la verità (+${entry.pointsAwarded})`;
-      } else {
-        li.className = "fooled";
-        li.textContent = `${entry.voterName} è cascato/a nella bugia di ${entry.deceivedByName} ("${entry.chosenText}") · +${entry.pointsAwarded} a ${entry.deceivedByName}`;
-      }
-      list.appendChild(li);
-    });
-
+    renderResultEntries("spectator-results-list", dto.entries);
     renderStandings("spectator-results-standings", dto.standings);
   }
 
@@ -518,8 +773,9 @@
   function renderLobby(lobby) {
     session.code = lobby.code;
     gameLanguage = lobby.language;
-    $("lobby-language").textContent = `Domande in: ${LANGUAGES[lobby.language].name}`;
+    I18n.set($("lobby-language"), "common.questionsIn", { language: LANGUAGES[lobby.language].name });
     updateTopbar();
+    setRoundInfo("topbar-round", null); // the previous game may have left its round there
 
     $("lobby-code").textContent = lobby.code;
 
@@ -529,7 +785,7 @@
       const li = document.createElement("li");
       li.textContent = p.name;
       if (p.name === lobby.ownerName) {
-        li.classList.add("is-owner");
+        appendCreatorLabel(li);
       }
       list.appendChild(li);
     });
@@ -543,28 +799,26 @@
 
   function renderRoundStarted(dto) {
     session.yourAnswerText = null;
-    setRoundInfo(dto.round, dto.totalRounds, dto.phase);
+    setRoundInfo("topbar-round", dto.round, dto.totalRounds, dto.phase);
 
-    $("answer-phase-banner").textContent = dto.newPhase
-      ? `Nuova fase ${dto.phase}! Verità: ${dto.truthPoints} punti · Bugie: ${dto.liePoints} punti`
-      : `Verità: ${dto.truthPoints} punti · Bugie: ${dto.liePoints} punti`;
+    setPhaseBanner("answer-phase-banner", dto);
+    setPhaseBanner("vote-phase-banner", dto);
     $("answer-question").textContent = dto.questionText;
     $("answer-input").value = "";
-    $("answer-feedback").textContent = "";
-    $("answer-feedback").className = "feedback";
-    $("answer-progress").textContent = "";
+    setFeedback("answer-feedback", null);
+    I18n.clear($("answer-progress"));
 
     showScreen("screen-answer");
   }
 
   function renderAnswerProgress(dto) {
-    $("answer-progress").textContent = `Hanno risposto ${dto.answered}/${dto.total}: ${dto.answeredNames.join(", ")}`;
+    I18n.set($("answer-progress"), "answer.progress",
+      { count: dto.answered, total: dto.total, names: dto.answeredNames.join(", ") });
   }
 
   function renderChoicesReady(dto) {
-    $("vote-phase-banner").textContent = $("answer-phase-banner").textContent;
     $("vote-question").textContent = $("answer-question").textContent;
-    $("vote-progress").textContent = "";
+    I18n.clear($("vote-progress"));
 
     const list = $("vote-options");
     list.innerHTML = "";
@@ -589,26 +843,13 @@
   }
 
   function renderVoteProgress(dto) {
-    $("vote-progress").textContent = `Hanno votato ${dto.voted}/${dto.total}`;
+    I18n.set($("vote-progress"), "vote.progress", { count: dto.voted, total: dto.total });
   }
 
   function renderRoundResults(dto) {
     $("results-correct").textContent = dto.correctAnswer;
 
-    const list = $("results-list");
-    list.innerHTML = "";
-    dto.entries.forEach((entry) => {
-      const li = document.createElement("li");
-      if (entry.guessedCorrectly) {
-        li.className = "correct";
-        li.textContent = `${entry.voterName} ha indovinato la verità (+${entry.pointsAwarded} a lui/lei)`;
-      } else {
-        li.className = "fooled";
-        li.textContent = `${entry.voterName} è cascato/a nella bugia di ${entry.deceivedByName} ("${entry.chosenText}") · +${entry.pointsAwarded} a ${entry.deceivedByName}`;
-      }
-      list.appendChild(li);
-    });
-
+    renderResultEntries("results-list", dto.entries);
     renderStandings("results-standings", dto.standings);
 
     $("btn-next-round").hidden = !session.isOwner;
@@ -649,24 +890,26 @@
       const fooledByEntries = Object.entries(stats.fooledByOthers);
 
       const title1 = document.createElement("p");
-      title1.innerHTML = "<strong>Chi hai ingannato di più:</strong>";
+      title1.appendChild(document.createElement("strong"));
+      I18n.set(title1.firstChild, "end.youFooled");
       box.appendChild(title1);
-      appendStatLines(box, fooledEntries, "Nessuno per ora!");
+      appendStatLines(box, fooledEntries, "end.youFooledNobody");
 
       const title2 = document.createElement("p");
-      title2.innerHTML = "<strong>A chi hai creduto di più:</strong>";
+      title2.appendChild(document.createElement("strong"));
+      I18n.set(title2.firstChild, "end.youBelieved");
       box.appendChild(title2);
-      appendStatLines(box, fooledByEntries, "Non ti sei fatto/a fregare!");
+      appendStatLines(box, fooledByEntries, "end.youBelievedNobody");
     }
 
     showScreen("screen-end");
   }
 
-  function appendStatLines(container, entries, emptyMessage) {
+  function appendStatLines(container, entries, emptyKey) {
     if (entries.length === 0) {
       const p = document.createElement("p");
       p.className = "hint";
-      p.textContent = emptyMessage;
+      I18n.set(p, emptyKey);
       container.appendChild(p);
       return;
     }
@@ -686,8 +929,7 @@
 
   async function createGame() {
     const language = $("home-language").value;
-    const feedback = $("home-feedback");
-    feedback.textContent = "";
+    setFeedback("home-feedback", null);
     try {
       const res = await api("POST", "/api/games", { token: auth.token, language });
       session.code = res.code;
@@ -699,19 +941,19 @@
       connectWebSocket(res.code);
       renderLobby({ code: res.code, players: [{ name: res.playerName }], ownerName: res.playerName, language });
     } catch (e) {
-      feedback.textContent = e.message;
-      feedback.className = "feedback is-error";
+      setFeedback("home-feedback", errorKey(e), "error");
     }
   }
 
   async function joinGame(codeOverride) {
     const code = (codeOverride || $("home-code").value.trim()).toUpperCase();
     if (!code) {
-      showToast("Inserisci il codice partita", true);
+      showToast("home.codeMissing", true);
       return false;
     }
     try {
       const res = await api("POST", `/api/games/${code}/join`, { token: auth.token });
+      setFeedback("home-feedback", null);
       session.code = code;
       session.playerId = res.playerId;
       session.playerName = res.playerName;
@@ -722,7 +964,7 @@
       renderLobby(res.lobby);
       return true;
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
       return false;
     }
   }
@@ -731,18 +973,18 @@
     try {
       await api("POST", `/api/games/${session.code}/start`, { playerId: session.playerId });
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
   async function cancelGame() {
-    if (!confirm("Annullare la partita per tutti?")) {
+    if (!confirm(I18n.t("end.confirm"))) {
       return;
     }
     try {
       await api("POST", `/api/games/${session.code}/cancel`, { playerId: session.playerId });
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -758,17 +1000,14 @@
     session.yourAnswerText = text;
     try {
       const res = await api("POST", `/api/games/${session.code}/answer`, { playerId: session.playerId, text });
-      const feedback = $("answer-feedback");
-      feedback.textContent = res.message;
-      if (res.type === "NEW" || res.type === "EDIT") {
-        feedback.className = "feedback is-ok";
-      } else {
-        feedback.className = "feedback is-error";
+      const accepted = res.type === "NEW" || res.type === "EDIT";
+      setFeedback("answer-feedback", "answer." + res.type, accepted ? "ok" : "error");
+      if (!accepted) {
         session.yourAnswerText = previous;
       }
     } catch (e) {
       session.yourAnswerText = previous;
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -778,7 +1017,7 @@
       listItem.classList.add("is-selected");
       await api("POST", `/api/games/${session.code}/choice`, { playerId: session.playerId, index });
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -786,7 +1025,7 @@
     try {
       await api("POST", `/api/games/${session.code}/skip`, { playerId: session.playerId });
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -794,7 +1033,7 @@
     try {
       await api("POST", `/api/games/${session.code}/next`, { playerId: session.playerId });
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -822,7 +1061,7 @@
       renderStats(stats);
       showScreen("screen-stats");
     } catch (e) {
-      showToast(e.message, true);
+      showToast(errorKey(e), true);
     }
   }
 
@@ -836,17 +1075,24 @@
     $("stat-best-score").textContent = s.bestGameScore;
     $("stat-questions-seen").textContent = `${s.questionsSeenCount}/${s.totalQuestionsInBank}`;
 
-    $("stat-most-fooled").textContent = s.mostFooledOpponent
-      ? `Chi hai ingannato di più: ${s.mostFooledOpponent} (${s.mostFooledOpponentCount} volte)`
-      : "Non hai ancora ingannato nessuno!";
-    $("stat-most-believer").textContent = s.mostBelievedLiar
-      ? `A chi hai creduto di più: ${s.mostBelievedLiar} (${s.mostBelievedLiarCount} volte)`
-      : "Non ti sei ancora fatto/a fregare!";
-    $("stat-total-fooled").textContent = `Totale volte in cui hai ingannato qualcuno: ${s.totalTimesFooledOthers}`;
-    $("stat-total-believed").textContent = `Totale volte in cui sei cascato/a in una bugia: ${s.totalTimesBelievedLies}`;
-    $("stat-last-played").textContent = s.lastPlayedAt
-      ? `Ultima partita: ${new Date(s.lastPlayedAt).toLocaleString("it-IT")}`
-      : "Non hai ancora giocato nessuna partita";
+    if (s.mostFooledOpponent) {
+      I18n.set($("stat-most-fooled"), "stats.mostFooled", { name: s.mostFooledOpponent, count: s.mostFooledOpponentCount });
+    } else {
+      I18n.set($("stat-most-fooled"), "stats.nobodyFooled");
+    }
+    if (s.mostBelievedLiar) {
+      I18n.set($("stat-most-believer"), "stats.mostBelieved", { name: s.mostBelievedLiar, count: s.mostBelievedLiarCount });
+    } else {
+      I18n.set($("stat-most-believer"), "stats.neverFooled");
+    }
+    I18n.set($("stat-total-fooled"), "stats.totalFooled", { count: s.totalTimesFooledOthers });
+    I18n.set($("stat-total-believed"), "stats.totalBelieved", { count: s.totalTimesBelievedLies });
+    if (s.lastPlayedAt) {
+      const date = (lang) => new Date(s.lastPlayedAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" });
+      I18n.set($("stat-last-played"), "stats.lastPlayed", { date });
+    } else {
+      I18n.set($("stat-last-played"), "stats.neverPlayed");
+    }
   }
 
   async function login() {
@@ -860,11 +1106,9 @@
   async function authenticate(path) {
     const username = $("login-username").value.trim();
     const password = $("login-password").value;
-    const feedback = $("login-feedback");
 
     if (!username || !password) {
-      feedback.textContent = "Inserisci nome utente e password";
-      feedback.className = "feedback is-error";
+      setFeedback("login-feedback", "login.missing", "error");
       return;
     }
 
@@ -873,12 +1117,11 @@
       auth.token = res.token;
       auth.username = res.username;
       saveAuth();
-      feedback.textContent = "";
+      setFeedback("login-feedback", null);
       $("login-password").value = "";
       await afterAuthResume();
     } catch (e) {
-      feedback.textContent = e.message;
-      feedback.className = "feedback is-error";
+      setFeedback("login-feedback", errorKey(e), "error");
     }
   }
 
@@ -917,7 +1160,7 @@
       session.isOwner = snap.isOwner;
       gameLanguage = snap.lobby.language;
       updateTopbar();
-      setRoundInfo(snap.round, snap.totalRounds, snap.phase);
+      setRoundInfo("topbar-round", snap.round, snap.totalRounds, snap.phase);
       connectWebSocket(session.code);
 
       switch (snap.status) {
@@ -940,7 +1183,7 @@
         case "AWAIT_CHOICES":
           session.yourAnswerText = snap.yourAnswerText;
           $("answer-question").textContent = snap.questionText;
-          $("answer-phase-banner").textContent = "";
+          I18n.clear($("vote-phase-banner"));
           renderChoicesReady(snap.choices);
           if (snap.voteProgress) {
             renderVoteProgress(snap.voteProgress);
@@ -967,7 +1210,10 @@
   // ---------------------------------------------------------------------
 
   function bindEvents() {
-    $("home-language").value = navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+    $("home-language").addEventListener("change", () => {
+      gameLanguagePicked = true;
+      setFeedback("home-feedback", null);
+    });
 
     $("btn-login").addEventListener("click", login);
     $("btn-register").addEventListener("click", register);
@@ -1000,7 +1246,7 @@
     $("btn-spectate").addEventListener("click", () => {
       const code = $("spectate-code").value.trim().toUpperCase();
       if (!code) {
-        showToast("Inserisci il codice partita", true);
+        showToast("home.codeMissing", true);
         return;
       }
       enterSpectator(code);
@@ -1058,7 +1304,7 @@
     if (!raw) {
       showScreen("screen-login");
       if (pendingJoinCode) {
-        $("login-feedback").textContent = `Accedi o registrati per unirti alla partita ${pendingJoinCode}`;
+        setFeedback("login-feedback", "login.toJoin", null, { code: pendingJoinCode });
       }
       return;
     }
@@ -1074,7 +1320,7 @@
       clearAuth();
       showScreen("screen-login");
       if (pendingJoinCode) {
-        $("login-feedback").textContent = `Accedi o registrati per unirti alla partita ${pendingJoinCode}`;
+        setFeedback("login-feedback", "login.toJoin", null, { code: pendingJoinCode });
       }
     }
   }
@@ -1106,6 +1352,12 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    I18n.init(TEXTS, (lang) => {
+      if (!gameLanguagePicked) {
+        $("home-language").value = lang;
+        setFeedback("home-feedback", null); // it was about the language proposed before
+      }
+    });
     bindEvents();
     boot();
   });

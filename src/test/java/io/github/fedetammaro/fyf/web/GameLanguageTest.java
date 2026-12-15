@@ -39,7 +39,11 @@ class GameLanguageTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lobby.language").value("en"));
 
-        postJson("/api/games", "{\"token\":\"" + token + "\",\"language\":\"fr\"}").andExpect(status().isBadRequest());
+        // The numbers are positions in the enum: Jackson takes them as languages unless told otherwise.
+        for (String unknown : new String[] {"\"fr\"", "0", "\"0\""}) {
+            postJson("/api/games", "{\"token\":\"" + token + "\",\"language\":" + unknown + "}")
+                    .andExpect(status().isBadRequest());
+        }
         postJson("/api/games", "{\"token\":\"" + token + "\"}").andExpect(status().isBadRequest());
     }
 }

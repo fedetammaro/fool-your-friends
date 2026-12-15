@@ -45,18 +45,16 @@ public class QuestionAdminService {
         String question = text == null ? "" : text.trim();
         String answer = correctAnswer == null ? "" : correctAnswer.trim();
         if (question.isEmpty() || answer.isEmpty()) {
-            throw new IllegalArgumentException("Domanda e risposta non possono essere vuote");
+            throw new IllegalArgumentException("QUESTION_EMPTY");
         }
         if (question.length() > QuestionFileParser.MAX_QUESTION_LENGTH) {
-            throw new IllegalArgumentException(
-                    "La domanda può avere al massimo " + QuestionFileParser.MAX_QUESTION_LENGTH + " caratteri");
+            throw new IllegalArgumentException("QUESTION_TOO_LONG");
         }
         if (answer.length() > QuestionFileParser.MAX_ANSWER_LENGTH) {
-            throw new IllegalArgumentException(
-                    "La risposta può avere al massimo " + QuestionFileParser.MAX_ANSWER_LENGTH + " caratteri");
+            throw new IllegalArgumentException("ANSWER_TOO_LONG");
         }
         if (existingTexts(language).contains(normalize(question))) {
-            throw new IllegalArgumentException("Questa domanda esiste già");
+            throw new IllegalArgumentException("QUESTION_DUPLICATE");
         }
         return toDto(questionRepository.save(new Question(question, answer, language)));
     }
@@ -95,7 +93,7 @@ public class QuestionAdminService {
     @Transactional
     public void delete(long id) {
         if (!questionRepository.existsById(id)) {
-            throw new NoSuchElementException("Domanda non trovata");
+            throw new NoSuchElementException("QUESTION_NOT_FOUND");
         }
         questionRepository.unlinkFromAccounts(id);
         questionRepository.deleteById(id);
@@ -111,7 +109,7 @@ public class QuestionAdminService {
 
     private static void requireLanguage(Language language) {
         if (language == null) {
-            throw new IllegalArgumentException("Scegli la lingua delle domande");
+            throw new IllegalArgumentException("LANGUAGE_REQUIRED");
         }
     }
 

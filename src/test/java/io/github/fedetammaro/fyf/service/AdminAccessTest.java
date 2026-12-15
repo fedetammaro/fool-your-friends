@@ -42,7 +42,7 @@ class AdminAccessTest {
             assertThatThrownBy(() -> access.check(supplied))
                     .as("password %s", supplied)
                     .isInstanceOf(AdminUnauthorizedException.class)
-                    .hasMessage("Password admin errata");
+                    .hasMessage("ADMIN_PASSWORD_WRONG");
         }
     }
 }

@@ -44,7 +44,7 @@ public class QuestionSeeder implements CommandLineRunner {
         try (InputStream in = new ClassPathResource("questions-seed-" + language + ".txt").getInputStream()) {
             content = in.readAllBytes();
         } catch (IOException e) {
-            throw new IllegalStateException("Impossibile caricare la banca domande di esempio", e);
+            throw new IllegalStateException("Cannot load the sample questions", e);
         }
 
         List<Question> seed = QuestionFileParser.parse(content).questions().stream()

@@ -70,10 +70,10 @@ public class GameService {
     public CreateGameResponse createGame(String token, Language language) {
         Account account = authService.requireAccount(token);
         if (language == null) {
-            throw new IllegalArgumentException("Scegli la lingua della partita");
+            throw new IllegalArgumentException("LANGUAGE_REQUIRED");
         }
         if (!questionRepository.existsByLanguage(language)) {
-            throw new IllegalStateException("Non ci sono domande in questa lingua: scegline un'altra");
+            throw new IllegalStateException("NO_QUESTIONS");
         }
         removeIdleGames(Instant.now());
         Player owner = new Player(UUID.randomUUID().toString(), account.getUsername(), account.getId());
@@ -91,7 +91,7 @@ public class GameService {
 
         synchronized (engine) {
             if (engine.getStatus() != GameStatus.JOINING) {
-                throw new IllegalStateException("La partita è già iniziata, non puoi più unirti");
+                throw new IllegalStateException("ALREADY_STARTED");
             }
             // Same account from another tab/device: it takes its own seat back instead of
             // creating a duplicate with the same name.
@@ -115,10 +115,10 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (!engine.isOwner(player)) {
-                throw new IllegalStateException("Solo il creatore della partita può avviarla");
+                throw new IllegalStateException("NOT_OWNER");
             }
             if (!engine.canStart()) {
-                throw new IllegalStateException("Servono almeno 2 giocatori per iniziare");
+                throw new IllegalStateException("NEED_TWO_PLAYERS");
             }
             Object event = engine.startNextRound();
             markCurrentQuestionSeen(engine);
@@ -132,10 +132,10 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (!engine.isOwner(player)) {
-                throw new IllegalStateException("Solo il creatore della partita può avanzare al round successivo");
+                throw new IllegalStateException("NOT_OWNER");
             }
             if (engine.getStatus() != GameStatus.RESULTS) {
-                throw new IllegalStateException("Non sono ancora stati mostrati i risultati del round");
+                throw new IllegalStateException("WRONG_PHASE");
             }
 
             Object event = engine.startNextRound();
@@ -157,22 +157,16 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (engine.getStatus() != GameStatus.AWAIT_ANSWERS) {
-                throw new IllegalStateException("Non è il momento di rispondere");
+                throw new IllegalStateException("WRONG_PHASE");
             }
             if (text == null || text.isBlank()) {
-                throw new IllegalArgumentException("La risposta non può essere vuota");
+                throw new IllegalArgumentException("ANSWER_EMPTY");
             }
             if (text.length() > MAX_ANSWER_LENGTH) {
-                throw new IllegalArgumentException("La risposta può avere al massimo " + MAX_ANSWER_LENGTH + " caratteri");
+                throw new IllegalArgumentException("ANSWER_TOO_LONG");
             }
 
             AnswerType type = engine.submitAnswer(player, text);
-            String message = switch (type) {
-                case NEW -> "Risposta registrata!";
-                case EDIT -> "Risposta modificata!";
-                case DUPLICATED -> "Qualcuno ha già risposto la stessa cosa: cambia risposta!";
-                case CORRECT -> "Ehm... quella è la risposta corretta! Mettine un'altra e ricordatelo al momento del voto...";
-            };
 
             if (type == AnswerType.NEW || type == AnswerType.EDIT) {
                 broadcast(engine.getCode(), "ANSWER_PROGRESS", engine.answerProgress());
@@ -182,7 +176,7 @@ public class GameService {
                 }
             }
 
-            return new AnswerResponse(type, message);
+            return new AnswerResponse(type);
         }
     }
 
@@ -192,10 +186,10 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (engine.getStatus() != GameStatus.AWAIT_CHOICES) {
-                throw new IllegalStateException("Non è il momento di votare");
+                throw new IllegalStateException("WRONG_PHASE");
             }
             if (engine.isOwnAnswer(player, index)) {
-                throw new IllegalStateException("Non puoi votare la tua stessa risposta!");
+                throw new IllegalStateException("OWN_ANSWER");
             }
 
             boolean updated = engine.submitChoice(player, index);
@@ -223,12 +217,12 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (!engine.isOwner(player)) {
-                throw new IllegalStateException("Solo il creatore della partita può andare avanti senza aspettare");
+                throw new IllegalStateException("NOT_OWNER");
             }
             switch (engine.getStatus()) {
                 case AWAIT_ANSWERS -> closeAnswers(engine);
                 case AWAIT_CHOICES -> closeVotes(engine);
-                default -> throw new IllegalStateException("Non c'è nessuno da aspettare in questa fase");
+                default -> throw new IllegalStateException("WRONG_PHASE");
             }
         }
     }
@@ -250,12 +244,12 @@ public class GameService {
         synchronized (engine) {
             Player player = requirePlayer(engine, playerId);
             if (!engine.isOwner(player)) {
-                throw new IllegalStateException("Solo il creatore della partita può annullarla");
+                throw new IllegalStateException("NOT_OWNER");
             }
             gamesByCode.remove(engine.getCode());
         }
 
-        broadcast(engine.getCode(), "GAME_CANCELLED", Map.of("message", "La partita è stata annullata dal creatore"));
+        broadcast(engine.getCode(), "GAME_CANCELLED", Map.of());
     }
 
     public StateSnapshot getState(String code, String playerId) {
@@ -441,7 +435,7 @@ public class GameService {
     private GameEngine requireGame(String code) {
         GameEngine engine = code == null ? null : gamesByCode.get(code.toUpperCase());
         if (engine == null) {
-            throw new NoSuchElementException("Partita non trovata: " + code);
+            throw new NoSuchElementException("GAME_NOT_FOUND");
         }
         engine.touch();
         return engine;
@@ -451,7 +445,7 @@ public class GameService {
         return engine.getPlayers().stream()
                 .filter(p -> p.getId().equals(playerId))
                 .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("Giocatore non presente in questa partita"));
+                .orElseThrow(() -> new NoSuchElementException("NOT_IN_GAME"));
     }
 
     private void broadcast(String code, String type, Object payload) {
