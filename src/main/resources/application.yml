@@ -10,6 +10,10 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+  jackson:
+    deserialization:
+      # Otherwise "language": 0 would silently mean the first language.
+      fail-on-numbers-for-enums: true
   # The jar sets every file date to 1980: no Last-Modified (it would give 304 even
   # after a deploy) and no-cache, so browsers and CDNs never serve old JS/HTML.
   # Question files uploaded from the admin page: more than enough for thousands of lines.

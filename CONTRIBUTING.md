@@ -40,6 +40,17 @@ same player.
 - Some comments say where the code follows or differs from the original Telegram
   bot. Keep them when you change that code.
 
+## Adding a language
+
+1. A constant in `Language.java`, named with the language's two-letter code, and
+   a `questions-seed-<code>.txt` file with sample questions.
+2. The texts in `TEXTS`, in both `js/app.js` and `js/admin.js`, plus a
+   `voice.missing.<code>` text in every language.
+3. An entry in `LANGUAGES` in `js/app.js` (name and voice) and an `<option>` in
+   the language selectors of `index.html` and `admin.html`.
+4. `js/i18n.js`: the button and the choice of the first language only know
+   Italian and English, so they need to change too.
+
 ## Questions
 
 Questions must not come from a copyrighted source.

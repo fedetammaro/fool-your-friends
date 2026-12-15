@@ -26,8 +26,8 @@ over REST + WebSocket instead of private chats.
   | 3 | 1500 | 400 |
 
 - If someone disappears mid-round (dead phone, closed page), the creator can
-  press "Vai avanti senza aspettare" (go on without waiting) to close the
-  answer or voting phase with whoever has already acted. This has to be
+  press "Go on without waiting" to close the answer or voting phase with
+  whoever has already acted. This has to be
   repeated at every phase while the missing player is still in the game.
 - At the end: final standings, best detective, best liar, most gullible
   player, and for each player who they fooled and who fooled them the most.
@@ -141,8 +141,7 @@ exposing the app to strangers.
 
 ## Spectator mode
 
-From the login screen, "Guarda una partita come spettatore" (watch a game as a
-spectator) only asks for the game code, with no account. The screen is designed
+From the login screen, "Watch a game as a spectator" only asks for the game code, with no account. The screen is designed
 for a TV or a landscape monitor: it shows the question, who has already
 answered or voted, the shuffled answers during the vote, and then the results
 and standings. Spectators do not take up a seat, and several can watch the same

@@ -775,6 +775,7 @@
     gameLanguage = lobby.language;
     I18n.set($("lobby-language"), "common.questionsIn", { language: LANGUAGES[lobby.language].name });
     updateTopbar();
+    setRoundInfo("topbar-round", null); // the previous game may have left its round there
 
     $("lobby-code").textContent = lobby.code;
 
@@ -952,6 +953,7 @@
     }
     try {
       const res = await api("POST", `/api/games/${code}/join`, { token: auth.token });
+      setFeedback("home-feedback", null);
       session.code = code;
       session.playerId = res.playerId;
       session.playerName = res.playerName;
@@ -1208,7 +1210,10 @@
   // ---------------------------------------------------------------------
 
   function bindEvents() {
-    $("home-language").addEventListener("change", () => (gameLanguagePicked = true));
+    $("home-language").addEventListener("change", () => {
+      gameLanguagePicked = true;
+      setFeedback("home-feedback", null);
+    });
 
     $("btn-login").addEventListener("click", login);
     $("btn-register").addEventListener("click", register);
@@ -1350,6 +1355,7 @@
     I18n.init(TEXTS, (lang) => {
       if (!gameLanguagePicked) {
         $("home-language").value = lang;
+        setFeedback("home-feedback", null); // it was about the language proposed before
       }
     });
     bindEvents();
