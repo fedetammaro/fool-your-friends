@@ -1,4 +1,6 @@
 package io.github.fedetammaro.fyf.dto.rest;
 
-public record CreateGameRequest(String token) {
+import io.github.fedetammaro.fyf.model.Language;
+
+public record CreateGameRequest(String token, Language language) {
 }

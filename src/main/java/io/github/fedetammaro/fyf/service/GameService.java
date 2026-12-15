@@ -17,6 +17,7 @@ import io.github.fedetammaro.fyf.model.AnswerType;
 import io.github.fedetammaro.fyf.model.Game;
 import io.github.fedetammaro.fyf.model.GamePoints;
 import io.github.fedetammaro.fyf.model.GameStatus;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Player;
 import io.github.fedetammaro.fyf.model.Question;
 import io.github.fedetammaro.fyf.repository.AccountRepository;
@@ -66,12 +67,18 @@ public class GameService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public CreateGameResponse createGame(String token) {
+    public CreateGameResponse createGame(String token, Language language) {
         Account account = authService.requireAccount(token);
+        if (language == null) {
+            throw new IllegalArgumentException("Scegli la lingua della partita");
+        }
+        if (!questionRepository.existsByLanguage(language)) {
+            throw new IllegalStateException("Non ci sono domande in questa lingua: scegline un'altra");
+        }
         removeIdleGames(Instant.now());
         Player owner = new Player(UUID.randomUUID().toString(), account.getUsername(), account.getId());
         String code = generateUniqueCode();
-        Game game = new Game(code, owner);
+        Game game = new Game(code, owner, language);
         GameEngine engine = new GameEngine(game, questionRepository);
         engine.addPlayer(owner, seenQuestionIds(account));
         gamesByCode.put(code, engine);

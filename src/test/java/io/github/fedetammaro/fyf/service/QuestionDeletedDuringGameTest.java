@@ -2,6 +2,7 @@ package io.github.fedetammaro.fyf.service;
 
 import io.github.fedetammaro.fyf.dto.rest.CreateGameResponse;
 import io.github.fedetammaro.fyf.dto.rest.JoinGameResponse;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Question;
 import io.github.fedetammaro.fyf.repository.AccountRepository;
 import io.github.fedetammaro.fyf.repository.QuestionRepository;
@@ -54,7 +55,7 @@ class QuestionDeletedDuringGameTest {
     void nextRoundStartsEvenIfItsQuestionWasDeleted() {
         String owner = authService.register("cancella1", "password123").token();
         String guest = authService.register("cancella2", "password123").token();
-        CreateGameResponse game = gameService.createGame(owner);
+        CreateGameResponse game = gameService.createGame(owner, Language.it);
         JoinGameResponse joined = gameService.joinGame(game.code(), guest);
         gameService.startGame(game.code(), game.playerId());
 

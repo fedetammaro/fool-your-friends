@@ -14,6 +14,7 @@ public class Game {
 
     private final String code;
     private final Player owner;
+    private final Language language;
     private int round;
     private int phase;
     private Question currentQuestion;
@@ -27,9 +28,10 @@ public class Game {
     private final Map<Player, Integer> playersFooledCounts = new LinkedHashMap<>();
     private final Map<Player, Integer> timesFooledCounts = new LinkedHashMap<>();
 
-    public Game(String code, Player owner) {
+    public Game(String code, Player owner, Language language) {
         this.code = code;
         this.owner = owner;
+        this.language = language;
     }
 
     public void addPlayer(Player player) {
@@ -85,6 +87,10 @@ public class Game {
 
     public Player getOwner() {
         return owner;
+    }
+
+    public Language getLanguage() {
+        return language;
     }
 
     public int getRound() {
