@@ -21,6 +21,8 @@ import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -72,9 +74,10 @@ class AdminControllerTest {
         void addThenDelete() throws Exception {
             String body = mvc.perform(post(QUESTIONS).header(HEADER, PASSWORD)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"text\":\"Domanda di prova del controller?\",\"correctAnswer\":\"sì\"}"))
+                            .content("{\"text\":\"Domanda di prova del controller?\",\"correctAnswer\":\"sì\",\"language\":\"it\"}"))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.text").value("Domanda di prova del controller?"))
+                    .andExpect(jsonPath("$.language").value("it"))
                     .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
             long id = ((Number) JsonPath.read(body, "$.id")).longValue();
 
@@ -86,8 +89,32 @@ class AdminControllerTest {
         void addRejectsInvalidInput() throws Exception {
             mvc.perform(post(QUESTIONS).header(HEADER, PASSWORD)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"text\":\"\",\"correctAnswer\":\"sì\"}"))
+                            .content("{\"text\":\"\",\"correctAnswer\":\"sì\",\"language\":\"it\"}"))
                     .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void languageMustBeAKnownOne() throws Exception {
+            for (String language : new String[] {"", ",\"language\":\"fr\""}) {
+                mvc.perform(post(QUESTIONS).header(HEADER, PASSWORD).contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"text\":\"q\",\"correctAnswer\":\"a\"" + language + "}"))
+                        .andExpect(status().isBadRequest());
+            }
+            MockMultipartFile file = new MockMultipartFile("file", "a.txt", "text/plain", "q @@ a".getBytes());
+            mvc.perform(multipart(QUESTIONS + "/upload").file(file).header(HEADER, PASSWORD))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(multipart(QUESTIONS + "/upload").file(file).param("language", "fr").header(HEADER, PASSWORD))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(get(QUESTIONS).param("language", "fr").header(HEADER, PASSWORD))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void listFiltersByLanguage() throws Exception {
+            mvc.perform(get(QUESTIONS).param("language", "en").header(HEADER, PASSWORD))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].language", everyItem(is("en"))))
+                    .andExpect(jsonPath("$.totalItems").value(25));
         }
 
         @Test
@@ -95,7 +122,7 @@ class AdminControllerTest {
             MockMultipartFile file = new MockMultipartFile("file", "domande.txt", "text/plain",
                     "Domanda caricata dal test? @@ b\nrotta".getBytes(StandardCharsets.UTF_8));
 
-            mvc.perform(multipart(QUESTIONS + "/upload").file(file).header(HEADER, PASSWORD))
+            mvc.perform(multipart(QUESTIONS + "/upload").file(file).param("language", "it").header(HEADER, PASSWORD))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.added").value(1))
                     .andExpect(jsonPath("$.duplicates").value(0))
@@ -107,7 +134,7 @@ class AdminControllerTest {
             MockMultipartFile file = new MockMultipartFile("file", "domande.txt", "text/plain",
                     "perché @@ sì".getBytes(StandardCharsets.ISO_8859_1));
 
-            mvc.perform(multipart(QUESTIONS + "/upload").file(file).header(HEADER, PASSWORD))
+            mvc.perform(multipart(QUESTIONS + "/upload").file(file).param("language", "it").header(HEADER, PASSWORD))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.message").value(containsString("UTF-8")));
         }
@@ -147,7 +174,7 @@ class AdminControllerTest {
             });
 
             ResponseEntity<String> response = rest.postForEntity(
-                    QUESTIONS + "/upload", new HttpEntity<>(parts, headers), String.class);
+                    QUESTIONS + "/upload?language=it", new HttpEntity<>(parts, headers), String.class);
 
             assertThat(response.getStatusCode().value()).isEqualTo(413);
         }
@@ -167,7 +194,7 @@ class AdminControllerTest {
             mvc.perform(get(QUESTIONS).header(HEADER, PASSWORD)).andExpect(status().isNotFound());
             mvc.perform(post(QUESTIONS).header(HEADER, PASSWORD)
                     .contentType(MediaType.APPLICATION_JSON).content("{not json")).andExpect(status().isNotFound());
-            mvc.perform(multipart(QUESTIONS + "/upload").file(file).header(HEADER, PASSWORD))
+            mvc.perform(multipart(QUESTIONS + "/upload").file(file).param("language", "it").header(HEADER, PASSWORD))
                     .andExpect(status().isNotFound());
             mvc.perform(delete(QUESTIONS + "/1").header(HEADER, PASSWORD)).andExpect(status().isNotFound());
         }

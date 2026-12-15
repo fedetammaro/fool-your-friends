@@ -6,6 +6,7 @@ import io.github.fedetammaro.fyf.dto.GameEndDto;
 import io.github.fedetammaro.fyf.dto.PlayerScoreDto;
 import io.github.fedetammaro.fyf.dto.RoundResultsDto;
 import io.github.fedetammaro.fyf.dto.RoundStartedDto;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.AnswerType;
 import io.github.fedetammaro.fyf.model.Game;
 import io.github.fedetammaro.fyf.model.GameStatus;
@@ -42,14 +43,14 @@ class GameEngineTest {
 
     private static List<Question> questions(int n) {
         return IntStream.rangeClosed(1, n)
-                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i))
+                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i, Language.it))
                 .collect(Collectors.toList());
     }
 
     private static GameEngine engine(List<Question> pool, Player... players) {
         QuestionRepository repo = mock(QuestionRepository.class);
-        when(repo.findAll()).thenReturn(pool);
-        GameEngine engine = new GameEngine(new Game("ABCDE", players[0]), repo);
+        when(repo.findByLanguage(Language.it)).thenReturn(pool);
+        GameEngine engine = new GameEngine(new Game("ABCDE", players[0], Language.it), repo);
         for (Player p : players) {
             engine.addPlayer(p, Set.of());
         }
@@ -174,7 +175,7 @@ class GameEngineTest {
 
     @Test
     void answerValidation() {
-        GameEngine engine = engine(List.of(new Question("Capitale d'Italia?", "Roma")), alice, bob);
+        GameEngine engine = engine(List.of(new Question("Capitale d'Italia?", "Roma", Language.it)), alice, bob);
         engine.startNextRound();
 
         assertThat(engine.submitAnswer(alice, "Milano")).isEqualTo(AnswerType.NEW);
@@ -236,8 +237,8 @@ class GameEngineTest {
             pool.add(q);
         }
         QuestionRepository repo = mock(QuestionRepository.class);
-        when(repo.findAll()).thenReturn(pool);
-        GameEngine engine = new GameEngine(new Game("ABCDE", alice), repo);
+        when(repo.findByLanguage(Language.it)).thenReturn(pool);
+        GameEngine engine = new GameEngine(new Game("ABCDE", alice, Language.it), repo);
         engine.addPlayer(alice, Set.of(1L, 2L));
         engine.addPlayer(bob, Set.of(3L));
 
@@ -261,5 +262,43 @@ class GameEngineTest {
         assertThat(texts).hasSize(2);
         small.startNextRound();
         assertThat(small.getStatus()).isEqualTo(GameStatus.END);
+    }
+
+    @Test
+    void onlyAsksQuestionsInTheGameLanguageEvenWhenRecycling() {
+        QuestionRepository repo = mock(QuestionRepository.class);
+        when(repo.findByLanguage(Language.it)).thenReturn(questions(20));
+        when(repo.findByLanguage(Language.en)).thenReturn(List.of(
+                new Question("First?", "one", Language.en), new Question("Second?", "two", Language.en)));
+        GameEngine engine = new GameEngine(new Game("ABCDE", alice, Language.en), repo);
+        engine.addPlayer(alice, Set.of());
+        engine.addPlayer(bob, Set.of());
+
+        Set<String> asked = new HashSet<>();
+        for (int r = 1; r <= 9; r++) {
+            asked.add(((RoundStartedDto) engine.startNextRound()).questionText());
+            playRound(engine, Map.of(alice, truth(engine), bob, truth(engine)));
+        }
+
+        assertThat(asked).containsExactlyInAnyOrder("First?", "Second?");
+        assertThat(engine.toLobbyDto().language()).isEqualTo(Language.en);
+    }
+
+    @Test
+    void anEmptyBankRefusesTheRoundAndLeavesTheGameAsItWas() {
+        List<Question> bank = new ArrayList<>(questions(1));
+        GameEngine engine = engine(bank, alice, bob);
+        bank.clear(); // the admin deletes everything; the game still holds the question it drew
+        engine.startNextRound();
+        playRound(engine, Map.of(alice, truth(engine), bob, "bugia alice"));
+        RoundResultsDto results = engine.getLastRoundResults();
+
+        assertThatThrownBy(engine::startNextRound).isInstanceOf(IllegalStateException.class);
+
+        assertThat(engine.getStatus()).isEqualTo(GameStatus.RESULTS);
+        assertThat(engine.getGame().getRound()).isEqualTo(1);
+        assertThat(engine.getGame().getPhase()).isEqualTo(1);
+        assertThat(engine.getLastRoundResults()).isEqualTo(results);
+        assertThat(engine.getGame().getAnswers()).isNotEmpty();
     }
 }

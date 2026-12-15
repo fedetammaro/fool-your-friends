@@ -3,6 +3,7 @@ package io.github.fedetammaro.fyf.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.fedetammaro.fyf.dto.rest.CreateGameResponse;
 import io.github.fedetammaro.fyf.dto.rest.JoinGameResponse;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Account;
 import io.github.fedetammaro.fyf.model.AnswerType;
 import io.github.fedetammaro.fyf.model.GameStatus;
@@ -45,9 +46,10 @@ class GameServiceTest {
     @BeforeEach
     void setUp() {
         QuestionRepository questions = mock(QuestionRepository.class);
-        when(questions.findAll()).thenReturn(IntStream.rangeClosed(1, 20)
-                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i))
+        when(questions.findByLanguage(Language.it)).thenReturn(IntStream.rangeClosed(1, 20)
+                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i, Language.it))
                 .collect(Collectors.toList()));
+        when(questions.existsByLanguage(Language.it)).thenReturn(true);
         AuthService auth = mock(AuthService.class);
         Account alice = account(1L, "alice");
         Account bob = account(2L, "bob");
@@ -68,7 +70,7 @@ class GameServiceTest {
 
     @Test
     void publicChannelsNeverExposePlayerIds() throws Exception {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
         JoinGameResponse bob = service.joinGame(alice.code(), "bob-token");
 
         ArgumentCaptor<Object> broadcasts = ArgumentCaptor.forClass(Object.class);
@@ -90,7 +92,7 @@ class GameServiceTest {
 
     @Test
     void sameAccountJoiningTwiceGetsItsExistingSeat() {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
         JoinGameResponse bob = service.joinGame(alice.code(), "bob-token");
 
         // Second tab or second device: a duplicate broke the end of the game (duplicate
@@ -105,7 +107,7 @@ class GameServiceTest {
 
     @Test
     void onlyTheOwnerCanStartAdvanceOrCancel() {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
         JoinGameResponse bob = service.joinGame(alice.code(), "bob-token");
 
         assertThatThrownBy(() -> service.startGame(alice.code(), bob.playerId()))
@@ -134,7 +136,7 @@ class GameServiceTest {
 
     @Test
     void answersLongerThanTheInputLimitAreRejected() {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
         service.joinGame(alice.code(), "bob-token");
         service.startGame(alice.code(), alice.playerId());
 
@@ -147,7 +149,7 @@ class GameServiceTest {
 
     @Test
     void idleGamesAreRemovedFromMemory() {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
 
         service.removeIdleGames(Instant.now().plus(Duration.ofHours(1)));
         assertThat(service.getSpectatorSnapshot(alice.code())).isNotNull();
@@ -159,7 +161,7 @@ class GameServiceTest {
 
     @Test
     void ownerCanCloseAPhaseWithoutWaitingForAMissingPlayer() {
-        CreateGameResponse alice = service.createGame("alice-token");
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
         JoinGameResponse bob = service.joinGame(alice.code(), "bob-token");
         service.joinGame(alice.code(), "carol-token"); // carol then disappears
         service.startGame(alice.code(), alice.playerId());
@@ -185,5 +187,23 @@ class GameServiceTest {
 
         assertThatThrownBy(() -> service.skipWaiting(alice.code(), alice.playerId()))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void theGameLanguageReachesEveryClient() {
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
+        JoinGameResponse bob = service.joinGame(alice.code(), "bob-token");
+
+        assertThat(bob.lobby().language()).isEqualTo(Language.it);
+        assertThat(service.getState(alice.code(), bob.playerId()).lobby().language()).isEqualTo(Language.it);
+        assertThat(service.getSpectatorSnapshot(alice.code()).lobby().language()).isEqualTo(Language.it);
+    }
+
+    @Test
+    void aGameNeedsALanguageThatHasQuestions() {
+        assertThatThrownBy(() -> service.createGame("alice-token", Language.en))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> service.createGame("alice-token", null))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

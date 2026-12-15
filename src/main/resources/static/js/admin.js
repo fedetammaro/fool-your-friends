@@ -83,7 +83,8 @@
 
   async function loadList() {
     const q = encodeURIComponent($("admin-search").value.trim());
-    const data = await api(`?q=${q}&page=${currentPage}`);
+    const language = $("admin-filter-language").value;
+    const data = await api(`?q=${q}&page=${currentPage}` + (language ? `&language=${language}` : ""));
     totalPages = data.totalPages;
     $("admin-count").textContent = `Domande (${data.totalItems})`;
     $("admin-page-info").textContent = data.totalPages > 1 ? `Pagina ${data.page + 1} di ${data.totalPages}` : "";
@@ -99,7 +100,7 @@
       question.textContent = item.text;
       const answer = document.createElement("div");
       answer.className = "admin-answer";
-      answer.textContent = "→ " + item.correctAnswer;
+      answer.textContent = `→ ${item.correctAnswer} · ${item.language.toUpperCase()}`;
       text.append(question, answer);
 
       const del = document.createElement("button");
@@ -162,7 +163,11 @@
       await api("", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: $("admin-question").value, correctAnswer: $("admin-answer").value }),
+        body: JSON.stringify({
+          text: $("admin-question").value,
+          correctAnswer: $("admin-answer").value,
+          language: $("admin-language").value,
+        }),
       });
       $("admin-question").value = "";
       $("admin-answer").value = "";
@@ -184,6 +189,7 @@
     }
     const form = new FormData();
     form.append("file", file);
+    form.append("language", $("admin-file-language").value);
     try {
       const r = await api("/upload", { method: "POST", body: form });
       let message = `${r.added} aggiunte · ${r.duplicates} duplicate saltate`;
@@ -238,6 +244,10 @@
     });
     $("btn-admin-next").addEventListener("click", () => {
       currentPage = Math.min(totalPages - 1, currentPage + 1);
+      refreshList();
+    });
+    $("admin-filter-language").addEventListener("change", () => {
+      currentPage = 0;
       refreshList();
     });
     $("admin-search").addEventListener("input", () => {

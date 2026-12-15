@@ -63,10 +63,17 @@
         <label for="home-code">Codice partita <span class="label-hint">(solo per unirti a una partita esistente)</span></label>
         <input id="home-code" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" class="code-input">
 
+        <label for="home-language">Lingua delle domande <span class="label-hint">(solo per creare una partita)</span></label>
+        <select id="home-language">
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </select>
+
         <div class="button-row">
           <button id="btn-create" class="btn btn-primary">Crea partita</button>
           <button id="btn-join" class="btn btn-primary">Unisciti</button>
         </div>
+        <p id="home-feedback" class="feedback"></p>
       </div>
     </section>
 
@@ -101,6 +108,7 @@
       <h2>In attesa dei giocatori</h2>
       <p class="hint">Condividi il codice partita: chi vuole giocare lo inserisce nel campo "Codice partita" in home e preme Unisciti.</p>
       <div class="game-code" id="lobby-code"></div>
+      <p class="hint" id="lobby-language"></p>
 
       <ul id="lobby-players" class="player-list"></ul>
 
@@ -178,6 +186,7 @@
       <div id="spectator-lobby" class="spectator-view" hidden>
         <h1 class="logo spectator-logo">FYF</h1>
         <p class="spectator-hint">In attesa che la partita inizi...</p>
+        <p class="spectator-hint" id="spectator-language"></p>
         <div class="spectator-qr-wrap">
           <div id="spectator-qr" class="spectator-qr"></div>
           <p class="spectator-qr-hint">Inquadra per unirti alla partita</p>

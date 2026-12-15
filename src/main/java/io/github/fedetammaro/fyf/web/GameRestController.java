@@ -38,7 +38,7 @@ public class GameRestController {
 
     @PostMapping
     public CreateGameResponse createGame(@RequestBody CreateGameRequest request) {
-        return gameService.createGame(request.token());
+        return gameService.createGame(request.token(), request.language());
     }
 
     @PostMapping("/{code}/join")

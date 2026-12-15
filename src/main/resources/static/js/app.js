@@ -17,6 +17,15 @@
   /** Game code from ?join=CODE in the URL (spectator QR link), to be consumed after login/registration. */
   let pendingJoinCode = null;
 
+  /** Name of each language, and how the voice reads a question in it. */
+  const LANGUAGES = {
+    it: { name: "Italiano", speech: "it-IT", voiceMissing: "Nessuna voce italiana su questo dispositivo", voiceOn: "Voce attivata!" },
+    en: { name: "English", speech: "en-US", voiceMissing: "Nessuna voce inglese su questo dispositivo", voiceOn: "Voice on!" },
+  };
+
+  /** Language of the questions in the current game: the voice follows it. */
+  let gameLanguage = "it";
+
   let stompClient = null;
 
   // ---------------------------------------------------------------------
@@ -201,8 +210,8 @@
 
   let voiceOn = false;
 
-  function italianVoice() {
-    return speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("it"));
+  function gameVoice() {
+    return speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(gameLanguage));
   }
 
   function speakQuestion(text) {
@@ -212,8 +221,8 @@
     // Questions contain a blank "___": read like this it is more fun than "underscore".
     const utterance = new SpeechSynthesisUtterance(text.replace(/_{2,}/g, "biiip"));
     const style = VOICE_STYLES[Math.floor(Math.random() * VOICE_STYLES.length)];
-    utterance.voice = italianVoice() || null;
-    utterance.lang = "it-IT";
+    utterance.voice = gameVoice() || null;
+    utterance.lang = LANGUAGES[gameLanguage].speech;
     utterance.pitch = style.pitch;
     utterance.rate = style.rate;
     speechSynthesis.cancel(); // a new question interrupts the old one
@@ -221,8 +230,8 @@
   }
 
   function toggleVoice() {
-    if (!voiceOn && !italianVoice()) {
-      showToast("Nessuna voce italiana su questo dispositivo", true);
+    if (!voiceOn && !gameVoice()) {
+      showToast(LANGUAGES[gameLanguage].voiceMissing, true);
       return;
     }
     voiceOn = !voiceOn;
@@ -231,7 +240,7 @@
       b.setAttribute("aria-pressed", String(voiceOn));
     });
     if (voiceOn) {
-      speakQuestion("Voce attivata!");
+      speakQuestion(LANGUAGES[gameLanguage].voiceOn);
     } else {
       speechSynthesis.cancel();
     }
@@ -383,6 +392,7 @@
   }
 
   function renderSpectatorSnapshot(snap) {
+    gameLanguage = snap.lobby.language;
     spectator.players = snap.lobby.players;
     setSpectatorRoundInfo(snap.round, snap.totalRounds, snap.phase);
 
@@ -426,6 +436,7 @@
   }
 
   function renderSpectatorLobby(lobby) {
+    $("spectator-language").textContent = `Domande in: ${LANGUAGES[lobby.language].name}`;
     spectator.players = lobby.players;
     const ul = $("spectator-lobby-players");
     ul.innerHTML = "";
@@ -506,6 +517,8 @@
 
   function renderLobby(lobby) {
     session.code = lobby.code;
+    gameLanguage = lobby.language;
+    $("lobby-language").textContent = `Domande in: ${LANGUAGES[lobby.language].name}`;
     updateTopbar();
 
     $("lobby-code").textContent = lobby.code;
@@ -672,8 +685,11 @@
   // ---------------------------------------------------------------------
 
   async function createGame() {
+    const language = $("home-language").value;
+    const feedback = $("home-feedback");
+    feedback.textContent = "";
     try {
-      const res = await api("POST", "/api/games", { token: auth.token });
+      const res = await api("POST", "/api/games", { token: auth.token, language });
       session.code = res.code;
       session.playerId = res.playerId;
       session.playerName = res.playerName;
@@ -681,9 +697,10 @@
       saveSession();
       updateTopbar();
       connectWebSocket(res.code);
-      renderLobby({ code: res.code, players: [{ name: res.playerName }], ownerName: res.playerName });
+      renderLobby({ code: res.code, players: [{ name: res.playerName }], ownerName: res.playerName, language });
     } catch (e) {
-      showToast(e.message, true);
+      feedback.textContent = e.message;
+      feedback.className = "feedback is-error";
     }
   }
 
@@ -898,6 +915,7 @@
     try {
       const snap = await api("GET", `/api/games/${session.code}/state?playerId=${encodeURIComponent(session.playerId)}`);
       session.isOwner = snap.isOwner;
+      gameLanguage = snap.lobby.language;
       updateTopbar();
       setRoundInfo(snap.round, snap.totalRounds, snap.phase);
       connectWebSocket(session.code);
@@ -949,6 +967,8 @@
   // ---------------------------------------------------------------------
 
   function bindEvents() {
+    $("home-language").value = navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+
     $("btn-login").addEventListener("click", login);
     $("btn-register").addEventListener("click", register);
     $("btn-logout").addEventListener("click", logout);

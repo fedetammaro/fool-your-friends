@@ -68,7 +68,7 @@ public class GameEngine {
         this.game = game;
         this.questionRepository = questionRepository;
         this.status = GameStatus.JOINING;
-        this.questionsPool = new ArrayList<>(questionRepository.findAll());
+        this.questionsPool = new ArrayList<>(questionRepository.findByLanguage(game.getLanguage()));
         Collections.shuffle(questionsPool);
     }
 
@@ -120,7 +120,7 @@ public class GameEngine {
         List<PlayerDto> players = game.getPlayers().stream()
                 .map(p -> new PlayerDto(p.getDisplayName()))
                 .collect(Collectors.toList());
-        return new LobbyDto(game.getCode(), players, game.getOwner().getDisplayName());
+        return new LobbyDto(game.getCode(), players, game.getOwner().getDisplayName(), game.getLanguage());
     }
 
     public boolean canStart() {
@@ -133,13 +133,20 @@ public class GameEngine {
      *         game goes on, or a {@link GameEndDto} if the rounds are over. The
      *         caller tells the two cases apart by checking {@link #getStatus()}
      *         after the call.
+     * @throws IllegalStateException if the bank no longer has any question in
+     *         the game's language; the game stays as it was
      */
     public Object startNextRound() {
+        boolean gameOver = game.getRound() >= GamePoints.TOTAL_ROUNDS;
+        if (!gameOver) {
+            refillPoolIfEmpty(); // may refuse the round: nothing has been changed yet
+        }
+
         game.clearRoundData();
         currentChoiceOwners = List.of();
         currentChoiceAnswers = List.of();
 
-        if (game.getRound() >= GamePoints.TOTAL_ROUNDS) {
+        if (gameOver) {
             status = GameStatus.END;
             return buildGameEndDto();
         }
@@ -150,11 +157,6 @@ public class GameEngine {
         if ((game.getRound() - 1) % GamePoints.ROUNDS_PER_PHASE == 0) {
             game.increasePhase();
             newPhase = true;
-        }
-
-        if (questionsPool.isEmpty()) {
-            questionsPool.addAll(questionRepository.findAll());
-            Collections.shuffle(questionsPool);
         }
 
         Question question = questionsPool.remove(questionsPool.size() - 1);
@@ -170,6 +172,17 @@ public class GameEngine {
                 question.getText(),
                 newPhase
         );
+    }
+
+    private void refillPoolIfEmpty() {
+        if (!questionsPool.isEmpty()) {
+            return;
+        }
+        questionsPool.addAll(questionRepository.findByLanguage(game.getLanguage()));
+        if (questionsPool.isEmpty()) {
+            throw new IllegalStateException("Non ci sono domande nella lingua di questa partita");
+        }
+        Collections.shuffle(questionsPool);
     }
 
     /**
