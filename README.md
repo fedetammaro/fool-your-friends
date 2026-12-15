@@ -34,55 +34,119 @@ over REST + WebSocket instead of private chats.
 - Games live only in memory: a restart ends them, and a game with no activity
   for more than 2 hours is removed the next time someone creates one.
 
-## Run it
+## Self-hosting
 
-Requires JDK 17+ and Maven. No external database needed.
+You need a computer that stays on while you play. Everyone else only needs a
+browser.
 
-```bash
-mvn spring-boot:run
-```
+### With Docker
 
-The app is at http://localhost:8080 on the computer running it. To play from
-phones on the same network, open `http://<that computer's IP address>:8080` on
-every device, including the spectator screen: its QR code reuses the address of
-the page showing it, so a page opened at `localhost` gives phones a link that
-does not work.
+1. In an empty folder, download
+   [`docker-compose.yml`](docker-compose.yml):
 
-Where the data goes depends on how you start the app:
+   ```bash
+   curl -O https://raw.githubusercontent.com/fedetammaro/fool-your-friends/main/docker-compose.yml
+   ```
 
-| Start command | Profile | Database |
-|---|---|---|
-| `mvn spring-boot:run` | `dev` | In-memory H2, lost when the app stops (for development; tests use it too) |
-| `java -jar target/fyf-webapp.jar` | `local` (default) | H2 file in `./data`, kept across restarts (`FYF_DATA_DIR` to move it) |
-| `docker compose up` | `docker` | MariaDB |
-
-`mvn package` runs the tests and builds the jar.
-
-## Run it with Docker
-
-1. Put a database password in a `.env` file next to `docker-compose.yml`:
+2. Next to it, create a file named `.env` with a password for the database:
 
    ```
    FYF_DB_PASSWORD=a-real-password
    ```
 
-   Add `FYF_ADMIN_PASSWORD` too if you want the [admin page](#admin-page).
-2. Start the app and its MariaDB database:
+   Add a line with `FYF_ADMIN_PASSWORD` (at least 12 characters) if you want the
+   [admin page](#admin-page). Put a value that contains `$` or `#` between
+   single quotes.
+3. Start the app and its MariaDB database:
 
    ```bash
-   docker compose up -d --build
+   docker compose up -d
    ```
 
-3. Open http://localhost:8080, or use the computer's IP address to play from
-   phones, as explained above.
+4. Open http://localhost:8080 on that computer. To play from phones on the same
+   network, open `http://<that computer's IP address>:8080` on every device,
+   including the spectator screen: its QR code reuses the address of the page
+   showing it, so a page opened at `localhost` gives phones a link that does not
+   work.
 
-On the very first start the app may restart once while MariaDB is still
-getting ready.
+### Without Docker
 
-To play over the internet, put the app behind any HTTPS reverse proxy that
-supports WebSocket upgrades. Static files are sent with
-`Cache-Control: no-cache`, so a new version reaches players right away: do not
-let a proxy or CDN override that header.
+You need Java 17 or later. Download `fyf-webapp-X.Y.Z.jar` from the
+[releases](https://github.com/fedetammaro/fool-your-friends/releases) and start
+it:
+
+```bash
+java -jar fyf-webapp-X.Y.Z.jar
+```
+
+Accounts and questions are kept in a `data` folder created where you run the
+command, so always run it from the same folder. Then open the page as in step 4
+above.
+
+### Settings
+
+With Docker Compose, put them in `.env` and run `docker compose up -d` again.
+With the jar, set them as environment variables before starting it.
+
+| Variable | Used by | Default | Meaning |
+|---|---|---|---|
+| `FYF_ADMIN_PASSWORD` | both | none: admin page off | Password of the [admin page](#admin-page), at least 12 characters |
+| `FYF_DB_PASSWORD` | Compose | none: required | Password of the MariaDB database |
+| `FYF_PORT` | Compose | `8080` | Port the app answers on |
+| `SERVER_PORT` | jar | `8080` | Port the app answers on |
+| `FYF_DATA_DIR` | jar | `./data` | Folder of the database |
+
+Choose `FYF_DB_PASSWORD` before the first start. MariaDB stores it at that
+moment, so if you change it in `.env` later, the app can no longer log in to the
+database.
+
+To use a MariaDB server of your own, run the image
+`ghcr.io/fedetammaro/fool-your-friends` without the compose file and set
+`DB_HOST` (default `mariadb`), `DB_PORT` (`3306`), `DB_NAME` (`fyf`), `DB_USER`
+(`fyf`) and `DB_PASSWORD` (`fyf`).
+
+### Over the internet
+
+Put the app behind an HTTPS reverse proxy that:
+
+- gives it a domain or subdomain of its own: it does not work under a path such
+  as `example.com/fyf`;
+- supports WebSocket upgrades, on `/ws`;
+- leaves the `Cache-Control: no-cache` header alone, so that a new version
+  reaches players right away.
+
+There is no rate limit on login and registration, and anyone who can open the
+page can create an account: keep that in mind before sharing the address widely.
+
+### Backup and restore
+
+With Docker Compose, save the database to a file while the app is running:
+
+```bash
+docker compose exec -T fyf-mariadb sh -c 'exec mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' > fyf-backup.sql
+```
+
+To go back to it:
+
+```bash
+docker compose stop fyf-webapp
+docker compose exec -T fyf-mariadb sh -c 'exec mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' < fyf-backup.sql
+docker compose start fyf-webapp
+```
+
+With the jar, stop the app and copy the `data` folder. To go back, stop the app
+and put the copy in its place.
+
+### Upgrading
+
+Make a backup first, and pick a moment when nobody is playing: games in progress
+are lost.
+
+- **Docker Compose:** `docker compose pull && docker compose up -d`
+- **Jar:** stop the app, then start the new jar from the same folder.
+
+The database is updated automatically at startup. To return to an older version,
+restore the backup you made before upgrading.
 
 ## Question bank
 
@@ -136,9 +200,6 @@ total, average and best score, how much of the question bank you have seen, and
 who you fooled and believed the most. A tie for first place counts as a victory
 for everyone tied.
 
-There is no rate limiting on login and registration: keep that in mind before
-exposing the app to strangers.
-
 ## Spectator mode
 
 From the login screen, "Watch a game as a spectator" only asks for the game code, with no account. The screen is designed
@@ -170,6 +231,26 @@ synthesis, so it depends on the device having a voice for that language. It is
 off by default and has to be turned on again after a page reload, because
 browsers only let a page speak after a tap. It works best turned on only on the
 TV.
+
+## Run from source
+
+Requires JDK 17+ and Maven.
+
+```bash
+mvn spring-boot:run
+```
+
+`mvn package` runs the tests and builds `target/fyf-webapp.jar`. To build and run
+the Docker version from the source code, create `.env` as explained in
+[Self-hosting](#with-docker), then run `docker compose up -d --build`.
+
+Where the data goes depends on how you start the app:
+
+| Start command | Profile | Database |
+|---|---|---|
+| `mvn spring-boot:run` | `dev` | In-memory H2, lost when the app stops (the tests use it too) |
+| `java -jar target/fyf-webapp.jar` | `local` (default) | H2 file in `./data` |
+| `docker compose up -d --build` | `docker` | MariaDB |
 
 ## CI and releases
 
