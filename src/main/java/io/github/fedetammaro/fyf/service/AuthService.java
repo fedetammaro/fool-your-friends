@@ -38,7 +38,7 @@ public class AuthService {
         validatePassword(password);
 
         if (accountRepository.findByUsernameIgnoreCase(normalized).isPresent()) {
-            throw new IllegalStateException("Username già in uso, scegline un altro");
+            throw new IllegalStateException("USERNAME_TAKEN");
         }
 
         Account account = new Account(normalized, passwordEncoder.encode(password));
@@ -50,10 +50,10 @@ public class AuthService {
 
     public AuthResponse login(String username, String password) {
         Account account = accountRepository.findByUsernameIgnoreCase(validateUsername(username))
-                .orElseThrow(() -> new NoSuchElementException("Username o password errati"));
+                .orElseThrow(() -> new NoSuchElementException("BAD_CREDENTIALS"));
 
         if (!passwordEncoder.matches(password, account.getPasswordHash())) {
-            throw new NoSuchElementException("Username o password errati");
+            throw new NoSuchElementException("BAD_CREDENTIALS");
         }
 
         account.setAuthToken(generateToken());
@@ -64,26 +64,26 @@ public class AuthService {
 
     public Account requireAccount(String token) {
         if (token == null || token.isBlank()) {
-            throw new IllegalStateException("Devi effettuare l'accesso");
+            throw new IllegalStateException("LOGIN_REQUIRED");
         }
         return accountRepository.findByAuthToken(token)
-                .orElseThrow(() -> new IllegalStateException("Sessione scaduta: rifai l'accesso"));
+                .orElseThrow(() -> new IllegalStateException("SESSION_EXPIRED"));
     }
 
     private String validateUsername(String username) {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Il nome utente non può essere vuoto");
+            throw new IllegalArgumentException("USERNAME_EMPTY");
         }
         String trimmed = username.trim();
         if (trimmed.length() < 3 || trimmed.length() > 24) {
-            throw new IllegalArgumentException("Il nome utente deve avere tra 3 e 24 caratteri");
+            throw new IllegalArgumentException("USERNAME_LENGTH");
         }
         return trimmed;
     }
 
     private void validatePassword(String password) {
         if (password == null || password.length() < 4) {
-            throw new IllegalArgumentException("La password deve avere almeno 4 caratteri");
+            throw new IllegalArgumentException("PASSWORD_TOO_SHORT");
         }
     }
 

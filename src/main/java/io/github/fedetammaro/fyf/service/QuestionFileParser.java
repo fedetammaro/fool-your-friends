@@ -87,7 +87,7 @@ public final class QuestionFileParser {
                     .decode(ByteBuffer.wrap(content))
                     .toString();
         } catch (CharacterCodingException e) {
-            throw new IllegalArgumentException("Il file deve essere in UTF-8", e);
+            throw new IllegalArgumentException("FILE_NOT_UTF8", e);
         }
     }
 }

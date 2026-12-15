@@ -254,8 +254,7 @@ select:focus {
   padding: 10px 14px;
 }
 
-.player-list li.is-owner::after {
-  content: " · creatore";
+.player-list .creator-label {
   color: var(--text-dim);
   font-size: 0.8rem;
 }

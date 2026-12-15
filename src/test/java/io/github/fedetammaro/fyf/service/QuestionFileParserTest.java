@@ -63,7 +63,7 @@ class QuestionFileParserTest {
 
         assertThatThrownBy(() -> QuestionFileParser.parse(latin1))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Il file deve essere in UTF-8");
+                .hasMessage("FILE_NOT_UTF8");
     }
 
     @Test

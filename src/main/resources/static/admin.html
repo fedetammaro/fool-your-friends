@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,70 +13,74 @@
 <body>
   <main id="app">
     <section class="screen">
+      <div class="account-bar">
+        <span></span>
+        <button class="link-btn lang-toggle" data-i18n="language.switch"></button>
+      </div>
       <h1 class="logo">FYF<span class="logo-sub">Admin</span></h1>
 
       <!-- ADMIN OFF: FYF_ADMIN_PASSWORD not set -->
       <div id="admin-disabled" class="panel" hidden>
-        <p class="feedback is-error">Pagina admin disattivata: imposta FYF_ADMIN_PASSWORD (almeno 12 caratteri) e riavvia.</p>
+        <p class="feedback is-error" data-i18n="admin.disabled"></p>
       </div>
 
       <!-- LOGIN -->
       <div id="admin-login" class="panel" hidden>
-        <label for="admin-password">Password admin</label>
-        <input id="admin-password" type="password" placeholder="Password" autocomplete="current-password">
-        <button id="btn-admin-login" class="btn btn-primary">Entra</button>
+        <label for="admin-password" data-i18n="admin.password"></label>
+        <input id="admin-password" type="password" data-i18n-placeholder="admin.password" autocomplete="current-password">
+        <button id="btn-admin-login" class="btn btn-primary" data-i18n="admin.enter"></button>
         <p id="admin-login-feedback" class="feedback"></p>
       </div>
 
       <div id="admin-main" class="screen" hidden>
         <div class="account-bar">
-          <span>Banca domande</span>
-          <button id="btn-admin-logout" class="link-btn">Esci</button>
+          <span data-i18n="admin.bank"></span>
+          <button id="btn-admin-logout" class="link-btn" data-i18n="admin.logout"></button>
         </div>
 
-        <h2>Aggiungi una domanda</h2>
+        <h2 data-i18n="add.heading"></h2>
         <div class="panel">
-          <label for="admin-question">Domanda <span class="label-hint">(usa ___ per lo spazio vuoto)</span></label>
+          <label for="admin-question"><span data-i18n="add.question"></span> <span class="label-hint" data-i18n="add.questionHint"></span></label>
           <input id="admin-question" type="text" maxlength="500" autocomplete="off">
-          <label for="admin-answer">Risposta corretta</label>
+          <label for="admin-answer" data-i18n="add.answer"></label>
           <input id="admin-answer" type="text" maxlength="200" autocomplete="off">
-          <label for="admin-language">Lingua</label>
+          <label for="admin-language" data-i18n="common.language"></label>
           <select id="admin-language">
             <option value="it">Italiano</option>
             <option value="en">English</option>
           </select>
-          <button id="btn-admin-add" class="btn btn-primary">Aggiungi</button>
+          <button id="btn-admin-add" class="btn btn-primary" data-i18n="add.button"></button>
           <p id="admin-add-feedback" class="feedback"></p>
         </div>
 
-        <h2>Carica un file</h2>
+        <h2 data-i18n="upload.heading"></h2>
         <div class="panel">
-          <label for="admin-file">File di testo UTF-8, una riga per domanda: <code>domanda @@ risposta</code> (righe che iniziano con # ignorate)</label>
+          <label for="admin-file"><span data-i18n="upload.file"></span> <code data-i18n="upload.format"></code> <span data-i18n="upload.comments"></span></label>
           <input id="admin-file" type="file" accept=".txt,text/plain">
-          <label for="admin-file-language">Lingua delle domande nel file</label>
+          <label for="admin-file-language" data-i18n="upload.language"></label>
           <select id="admin-file-language">
             <option value="it">Italiano</option>
             <option value="en">English</option>
           </select>
-          <button id="btn-admin-upload" class="btn btn-primary">Carica</button>
+          <button id="btn-admin-upload" class="btn btn-primary" data-i18n="upload.button"></button>
           <p id="admin-upload-feedback" class="feedback"></p>
         </div>
 
-        <h2 id="admin-count">Domande</h2>
+        <h2 id="admin-count"></h2>
         <div class="panel">
-          <label for="admin-search">Cerca nel testo</label>
-          <input id="admin-search" type="text" autocomplete="off" placeholder="es. vulcano">
-          <label for="admin-filter-language">Lingua</label>
+          <label for="admin-search" data-i18n="list.search"></label>
+          <input id="admin-search" type="text" autocomplete="off" data-i18n-placeholder="list.searchExample">
+          <label for="admin-filter-language" data-i18n="common.language"></label>
           <select id="admin-filter-language">
-            <option value="">Tutte</option>
+            <option value="" data-i18n="list.all"></option>
             <option value="it">Italiano</option>
             <option value="en">English</option>
           </select>
         </div>
         <ul id="admin-list" class="player-list admin-list"></ul>
         <div class="button-row">
-          <button id="btn-admin-prev" class="btn btn-ghost">Precedenti</button>
-          <button id="btn-admin-next" class="btn btn-ghost">Successive</button>
+          <button id="btn-admin-prev" class="btn btn-ghost" data-i18n="list.previous"></button>
+          <button id="btn-admin-next" class="btn btn-ghost" data-i18n="list.next"></button>
         </div>
         <p id="admin-page-info" class="hint"></p>
       </div>
@@ -85,6 +89,7 @@
 
   <div id="toast" class="toast" hidden></div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

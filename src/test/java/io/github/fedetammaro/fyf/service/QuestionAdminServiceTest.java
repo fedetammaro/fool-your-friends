@@ -56,7 +56,7 @@ class QuestionAdminServiceTest {
 
         assertThatThrownBy(() -> service.add("QUAL È? ", "y", Language.it))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Questa domanda esiste già");
+                .hasMessage("QUESTION_DUPLICATE");
         assertThat(questionRepository.count()).isEqualTo(1);
     }
 
@@ -128,7 +128,7 @@ class QuestionAdminServiceTest {
     void deleteOfMissingQuestionIsNotFound() {
         assertThatThrownBy(() -> service.delete(999_999L))
                 .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("Domanda non trovata");
+                .hasMessage("QUESTION_NOT_FOUND");
     }
 
     @Test

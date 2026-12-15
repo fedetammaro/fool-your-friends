@@ -39,8 +39,8 @@ public class AuthController {
     /**
      * The token comes in a header and not as a URL parameter: URLs end up in the
      * logs of reverse proxies and CDNs, and the token does not expire. If it is
-     * missing, {@link AuthService#requireAccount} answers "Devi effettuare
-     * l'accesso" (you must log in).
+     * missing, {@link AuthService#requireAccount} answers
+     * {@code LOGIN_REQUIRED}.
      */
     private static final String TOKEN_HEADER = "X-Auth-Token";
 
