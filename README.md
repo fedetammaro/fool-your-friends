@@ -6,7 +6,7 @@ make up a believable lie, then try to spot the truth among everyone else's.
 FYF started as a web conversion of a Telegram bot: same game engine, served
 over REST + WebSocket instead of private chats.
 
-> Questions can be in Italian or English. The interface is currently in Italian.
+> The screens and the questions can each be in Italian or English.
 
 ## How a game works
 
@@ -154,13 +154,23 @@ after logging in if needed.
 Neither players nor spectators are ever sent the author of a lie before the
 round ends.
 
+## Languages
+
+The screens follow the browser's language: Italian if the browser is in Italian,
+English otherwise. The "English" / "Italiano" button switches language at any
+time, also in the middle of a game, and the choice is remembered on that device.
+Everyone picks their own, so an Italian phone and an English phone can play the
+same game. The language of the questions is separate: whoever creates the game
+chooses it for everybody.
+
 ## Voice
 
-The "Voce" button in the top bar reads each new question aloud, in a randomly
+The "Voice" button in the top bar reads each new question aloud, in a randomly
 chosen style, in the language of the game. It uses the browser's speech
-synthesis, so it depends on the device having a voice for that language. It is off by default and has to be turned on
-again after a page reload, because browsers only let a page speak after a tap.
-It works best turned on only on the TV.
+synthesis, so it depends on the device having a voice for that language. It is
+off by default and has to be turned on again after a page reload, because
+browsers only let a page speak after a tap. It works best turned on only on the
+TV.
 
 ## CI and releases
 

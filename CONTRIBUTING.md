@@ -29,9 +29,14 @@ same player.
 - The frontend is plain HTML, CSS and JavaScript with no build step: the game is
   in `index.html` and `js/app.js`, the admin page in `admin.html` and
   `js/admin.js`.
+- Every text on the screens has a key, with its Italian and English versions in
+  the `TEXTS` object at the top of `js/app.js` or `js/admin.js`. In HTML use
+  `data-i18n="key"`, in JavaScript `I18n.set(element, "key")`, so that the text
+  changes when someone switches language (see `js/i18n.js`).
+- The server sends error codes, not sentences. A new code needs an
+  `"error.CODE"` text in both languages: `ErrorCodeTest` checks it.
 - Discuss new dependencies in an issue first.
-- Code, comments and documentation are in English. The interface is currently in
-  Italian.
+- Code, comments and documentation are in English.
 - Some comments say where the code follows or differs from the original Telegram
   bot. Keep them when you change that code.
 
