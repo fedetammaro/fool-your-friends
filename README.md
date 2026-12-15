@@ -45,8 +45,8 @@ Bash: PowerShell can damage the backup file.
 
 ### With Docker
 
-You need Docker with Compose v2, on a 64-bit x86 or ARM computer (a Raspberry Pi
-needs a 64-bit system).
+You need Docker with Compose v2, on a 64-bit x86 or ARM system (on small ARM
+boards, check that the operating system is 64-bit too).
 
 1. In an empty folder, download
    [`docker-compose.yml`](docker-compose.yml):
