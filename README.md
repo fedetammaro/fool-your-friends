@@ -190,6 +190,11 @@ src/main/resources/
 src/test/java/ – tests, run with `mvn test`
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see
+[SECURITY.md](SECURITY.md).
+
 ## Licence
 
 [MIT](LICENSE)

@@ -1,0 +1,55 @@
+# Contributing to FYF
+
+Thanks for helping! For anything bigger than a small fix, please open an issue
+first, so we can agree on the approach before you spend time on it.
+
+Found a security problem? Do not open an issue: see [SECURITY.md](SECURITY.md).
+
+Contributions are released under the project's [MIT licence](LICENSE).
+
+## Build, run, test
+
+You need JDK 17+ and Maven.
+
+```bash
+mvn spring-boot:run   # http://localhost:8080, data in memory
+mvn verify            # build and tests, the same check CI runs
+```
+
+To simulate several players on one computer, use separate browser profiles or
+different browsers: the login is stored per browser, so two normal tabs are the
+same player.
+
+## Project rules
+
+- **Lies stay secret.** Who wrote which lie is never sent to any client before
+  the round ends: not in a REST response, a WebSocket event or the spectator
+  view.
+- `GameEngine` holds the game rules and does not depend on Spring.
+- The frontend is plain HTML, CSS and JavaScript with no build step: the game is
+  in `index.html` and `js/app.js`, the admin page in `admin.html` and
+  `js/admin.js`.
+- Discuss new dependencies in an issue first.
+- Code, comments and documentation are in English. The interface is currently in
+  Italian.
+- Some comments say where the code follows or differs from the original Telegram
+  bot. Keep them when you change that code.
+
+## Questions
+
+Questions must not come from a copyrighted source.
+
+The format is one question per line:
+
+```
+question @@ correct answer
+```
+
+## Pull requests
+
+- One logical change per pull request, on its own branch, against `main`.
+- A bug fix comes with a test that fails without the fix.
+- A feature comes with tests for the normal case, edge cases and errors.
+- UI changes include before and after screenshots.
+- Update the README when behaviour changes.
+- CI must be green. The maintainer reviews and merges.
