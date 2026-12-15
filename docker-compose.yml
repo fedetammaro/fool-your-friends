@@ -1,7 +1,10 @@
+# Fixed, so that renaming or moving the folder does not start over with an empty database.
+name: fyf
+
 services:
   fyf-webapp:
     # "up" downloads this image; "up --build" builds it from the source code instead.
-    image: ghcr.io/fedetammaro/fool-your-friends:latest
+    image: ghcr.io/fedetammaro/fool-your-friends:${FYF_VERSION:-latest}
     build: .
     container_name: fyf-webapp
     restart: unless-stopped
@@ -31,7 +34,7 @@ services:
       MARIADB_RANDOM_ROOT_PASSWORD: "yes"
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      start_period: 1m
+      start_period: 5m   # slow disks; the first success ends the wait
       interval: 5s
       timeout: 5s
       retries: 5

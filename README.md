@@ -37,9 +37,16 @@ over REST + WebSocket instead of private chats.
 ## Self-hosting
 
 You need a computer that stays on while you play. Everyone else only needs a
-browser.
+browser and an internet connection, also for a game on your home network: the
+pages load three small libraries from a public CDN.
+
+The commands below are for a Linux or macOS terminal. On Windows use WSL or Git
+Bash: PowerShell can damage the backup file.
 
 ### With Docker
+
+You need Docker with Compose v2, on a 64-bit x86 or ARM computer (a Raspberry Pi
+needs a 64-bit system).
 
 1. In an empty folder, download
    [`docker-compose.yml`](docker-compose.yml):
@@ -63,6 +70,8 @@ browser.
    docker compose up -d
    ```
 
+   If it complains about a missing `Dockerfile`, the image could not be
+   downloaded: check the connection and try again.
 4. Open http://localhost:8080 on that computer. To play from phones on the same
    network, open `http://<that computer's IP address>:8080` on every device,
    including the spectator screen: its QR code reuses the address of the page
@@ -81,11 +90,12 @@ java -jar fyf-webapp-X.Y.Z.jar
 
 Accounts and questions are kept in a `data` folder created where you run the
 command, so always run it from the same folder. Then open the page as in step 4
-above.
+above. Ctrl+C stops the app, and closing the terminal usually does too.
 
 ### Settings
 
-With Docker Compose, put them in `.env` and run `docker compose up -d` again.
+With Docker Compose, put them in `.env` and run `docker compose up -d` again
+(`docker compose restart` does not read `.env`).
 With the jar, set them as environment variables before starting it.
 
 | Variable | Used by | Default | Meaning |
@@ -93,17 +103,23 @@ With the jar, set them as environment variables before starting it.
 | `FYF_ADMIN_PASSWORD` | both | none: admin page off | Password of the [admin page](#admin-page), at least 12 characters |
 | `FYF_DB_PASSWORD` | Compose | none: required | Password of the MariaDB database |
 | `FYF_PORT` | Compose | `8080` | Port the app answers on |
+| `FYF_VERSION` | Compose | `latest` | Version to run, such as `1.0.0` |
 | `SERVER_PORT` | jar | `8080` | Port the app answers on |
-| `FYF_DATA_DIR` | jar | `./data` | Folder of the database |
+| `FYF_DATA_DIR` | jar | `./data` | Folder of the database: an absolute path, or one that starts with `./` |
 
 Choose `FYF_DB_PASSWORD` before the first start. MariaDB stores it at that
 moment, so if you change it in `.env` later, the app can no longer log in to the
-database.
+database. If that happens, put the old value back and run `docker compose up -d`.
 
-To use a MariaDB server of your own, run the image
-`ghcr.io/fedetammaro/fool-your-friends` without the compose file and set
-`DB_HOST` (default `mariadb`), `DB_PORT` (`3306`), `DB_NAME` (`fyf`), `DB_USER`
-(`fyf`) and `DB_PASSWORD` (`fyf`).
+To use a MariaDB server of your own, create an empty database and a user for it,
+then run the image without the compose file:
+
+```bash
+docker run -d --name fyf-webapp --restart unless-stopped -p 8080:8080 \
+  -e DB_HOST=db.example.com -e DB_PORT=3306 -e DB_NAME=fyf \
+  -e DB_USER=fyf -e DB_PASSWORD='a-real-password' \
+  ghcr.io/fedetammaro/fool-your-friends
+```
 
 ### Over the internet
 
@@ -115,12 +131,23 @@ Put the app behind an HTTPS reverse proxy that:
 - leaves the `Cache-Control: no-cache` header alone, so that a new version
   reaches players right away.
 
-There is no rate limit on login and registration, and anyone who can open the
-page can create an account: keep that in mind before sharing the address widely.
+Also close the direct way in, or people can still reach the app without HTTPS on
+port 8080. Docker opens its ports even when a firewall such as `ufw` blocks them.
+If the proxy runs on the same computer, and not in a container, set
+`FYF_PORT=127.0.0.1:8080` with Compose or `SERVER_ADDRESS=127.0.0.1` with the
+jar: only that computer can then reach the app directly.
+
+There is no rate limit on logins, the admin password included, and anyone who
+can open the page can create an account. Use a long random admin password, and
+keep this in mind before sharing the address widely.
 
 ### Backup and restore
 
-With Docker Compose, save the database to a file while the app is running:
+Keep backups private: whoever has one can log in as your players.
+
+With Docker Compose, save the database to a file while the app is running. Use a
+new file name each time, and check that the file is not empty: a failed backup
+leaves an empty file.
 
 ```bash
 docker compose exec -T fyf-mariadb sh -c 'exec mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' > fyf-backup.sql
@@ -134,19 +161,27 @@ docker compose exec -T fyf-mariadb sh -c 'exec mariadb -u"$MARIADB_USER" -p"$MAR
 docker compose start fyf-webapp
 ```
 
-With the jar, stop the app and copy the `data` folder. To go back, stop the app
-and put the copy in its place.
+`docker compose down` keeps the database, `docker compose down -v` deletes it.
+
+With the jar, stop the app and copy the `data` folder (or the one in
+`FYF_DATA_DIR`). To go back, stop the app and put the copy in its place.
 
 ### Upgrading
 
 Make a backup first, and pick a moment when nobody is playing: games in progress
 are lost.
 
-- **Docker Compose:** `docker compose pull && docker compose up -d`
+- **Docker Compose:** run `docker compose pull`, then `docker compose up -d`.
 - **Jar:** stop the app, then start the new jar from the same folder.
 
-The database is updated automatically at startup. To return to an older version,
-restore the backup you made before upgrading.
+The database is updated automatically at startup. An older version may not work
+with an updated database, so to return to one you also need the backup made
+before upgrading:
+
+- **Docker Compose:** stop the app and restore the backup with the first two
+  commands above, set `FYF_VERSION` in `.env` to the old version, then run
+  `docker compose up -d`.
+- **Jar:** stop the app, put the copied folder back, then start the old jar.
 
 ## Question bank
 
@@ -161,8 +196,8 @@ be created. To add your own questions, use the admin page.
 `/admin` lets whoever runs the app manage the question bank. Nothing in the
 game links to it: open it directly.
 
-- **Turning it on:** set the environment variable `FYF_ADMIN_PASSWORD` to at
-  least 12 characters and restart. Without it, or with a shorter password
+- **Turning it on:** set `FYF_ADMIN_PASSWORD` to at least 12 characters, as
+  explained in [Settings](#settings). Without it, or with a shorter password
   (there is a warning in the logs), the page says that the admin is off and
   every `/api/admin/**` endpoint answers 404.
 - **Access:** the password stays only in the browser tab (`sessionStorage`,
