@@ -206,4 +206,21 @@ class GameServiceTest {
         assertThatThrownBy(() -> service.createGame("alice-token", null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void theRoundsPointsSurviveAReload() throws Exception {
+        CreateGameResponse alice = service.createGame("alice-token", Language.it);
+        service.joinGame(alice.code(), "bob-token");
+
+        // In the lobby there is no round, so no points yet.
+        assertThat(json.valueToTree(service.getState(alice.code(), alice.playerId())).path("truthPoints").isNull()).isTrue();
+
+        service.startGame(alice.code(), alice.playerId());
+
+        for (Object snapshot : List.of(service.getState(alice.code(), alice.playerId()),
+                service.getSpectatorSnapshot(alice.code()))) {
+            assertThat(json.valueToTree(snapshot).path("truthPoints").asInt()).isEqualTo(500);
+            assertThat(json.valueToTree(snapshot).path("liePoints").asInt()).isEqualTo(100);
+        }
+    }
 }

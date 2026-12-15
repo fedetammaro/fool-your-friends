@@ -457,7 +457,7 @@
         showToast("end.cancelled", true);
         clearSession();
         updateTopbar();
-        showScreen("screen-home");
+        showHome();
         break;
       default:
         console.warn("Unknown event:", type, payload);
@@ -670,7 +670,7 @@
       case "AWAIT_ANSWERS":
         spectator.phaseKind = "answers";
         spectator.answeredNames = new Set(snap.answerProgress ? snap.answerProgress.answeredNames : []);
-        I18n.clear($("spectator-phase-banner"));
+        setPhaseBanner("spectator-phase-banner", snap);
         $("spectator-question").textContent = snap.questionText;
         I18n.set($("spectator-instruction"), "spectator.writing");
         $("spectator-choices").innerHTML = "";
@@ -680,7 +680,7 @@
       case "AWAIT_CHOICES":
         spectator.phaseKind = "choices";
         spectator.votedNames = new Set(snap.voteProgress ? snap.voteProgress.votedNames : []);
-        I18n.clear($("spectator-phase-banner"));
+        setPhaseBanner("spectator-phase-banner", snap);
         $("spectator-question").textContent = snap.questionText;
         I18n.set($("spectator-instruction"), "spectator.voting");
         if (snap.choices) {
@@ -1047,7 +1047,7 @@
         // already disconnected
       }
     }
-    showScreen("screen-home");
+    showHome();
   }
 
   function showHome() {
@@ -1170,7 +1170,7 @@
         case "AWAIT_ANSWERS":
           renderRoundStarted({
             round: snap.round, totalRounds: snap.totalRounds, phase: snap.phase,
-            truthPoints: 0, liePoints: 0, questionText: snap.questionText, newPhase: false,
+            truthPoints: snap.truthPoints, liePoints: snap.liePoints, questionText: snap.questionText, newPhase: false,
           });
           if (snap.yourAnswerText) {
             $("answer-input").value = snap.yourAnswerText;
@@ -1183,7 +1183,7 @@
         case "AWAIT_CHOICES":
           session.yourAnswerText = snap.yourAnswerText;
           $("answer-question").textContent = snap.questionText;
-          I18n.clear($("vote-phase-banner"));
+          setPhaseBanner("vote-phase-banner", snap);
           renderChoicesReady(snap.choices);
           if (snap.voteProgress) {
             renderVoteProgress(snap.voteProgress);
