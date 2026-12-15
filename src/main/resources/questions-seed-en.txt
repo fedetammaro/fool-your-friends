@@ -1,0 +1,29 @@
+# English sample question bank for FYF (Fool Your Friends).
+# Format: question @@ correct answer
+# Written from scratch for this project.
+
+The national animal of Scotland is the ___. @@ Unicorn
+Bubble wrap was first meant to be sold as ___. @@ Wallpaper
+What colour is a polar bear's skin under its fur? @@ Black
+A group of flamingos is called a ___. @@ Flamboyance
+How many hearts does an octopus have? @@ Three
+Wombats are famous for producing droppings shaped like ___. @@ Cubes
+Which letter does not appear in the name of any US state? @@ Q
+The first computer mouse, built in the 1960s, had a body made of ___. @@ Wood
+What is the dot over a lowercase "i" called? @@ A tittle
+In which city can you see the statue of the Little Mermaid? @@ Copenhagen
+What is the smallest bone in the human body? @@ The stapes
+What kind of animal was the first to orbit the Earth? @@ A dog
+To a botanist, a banana is a type of ___. @@ Berry
+The shortest war in history, in 1896, was fought between Britain and ___. @@ Zanzibar
+In 1974, the first product sold by scanning its barcode was a pack of ___. @@ Chewing gum
+On which planet does a day last longer than a year? @@ Venus
+Sea otters sometimes sleep holding each other's ___. @@ Paws
+What is the capital of Mongolia? @@ Ulaanbaatar
+Which country has the only national flag that is not a rectangle or a square? @@ Nepal
+Which metal has the chemical symbol W? @@ Tungsten
+What is a baby puffin called? @@ A puffling
+Between 1912 and 1948, the Olympic Games also awarded medals for ___. @@ Art
+The Great Fire of London started in a ___. @@ Bakery
+What does a fletcher make? @@ Arrows
+Who wrote the novel "Frankenstein"? @@ Mary Shelley

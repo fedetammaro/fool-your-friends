@@ -6,6 +6,7 @@ import io.github.fedetammaro.fyf.dto.GameEndDto;
 import io.github.fedetammaro.fyf.dto.PlayerScoreDto;
 import io.github.fedetammaro.fyf.dto.RoundResultsDto;
 import io.github.fedetammaro.fyf.dto.RoundStartedDto;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.AnswerType;
 import io.github.fedetammaro.fyf.model.Game;
 import io.github.fedetammaro.fyf.model.GameStatus;
@@ -42,7 +43,7 @@ class GameEngineTest {
 
     private static List<Question> questions(int n) {
         return IntStream.rangeClosed(1, n)
-                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i))
+                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i, Language.it))
                 .collect(Collectors.toList());
     }
 
@@ -174,7 +175,7 @@ class GameEngineTest {
 
     @Test
     void answerValidation() {
-        GameEngine engine = engine(List.of(new Question("Capitale d'Italia?", "Roma")), alice, bob);
+        GameEngine engine = engine(List.of(new Question("Capitale d'Italia?", "Roma", Language.it)), alice, bob);
         engine.startNextRound();
 
         assertThat(engine.submitAnswer(alice, "Milano")).isEqualTo(AnswerType.NEW);

@@ -47,7 +47,7 @@ class QuestionDeletedDuringGameTest {
     void restoreDatabase() {
         accountRepository.findByUsernameIgnoreCase("cancella1").ifPresent(accountRepository::delete);
         accountRepository.findByUsernameIgnoreCase("cancella2").ifPresent(accountRepository::delete);
-        deleted.forEach(q -> questionRepository.save(new Question(q.getText(), q.getCorrectAnswer())));
+        deleted.forEach(q -> questionRepository.save(new Question(q.getText(), q.getCorrectAnswer(), q.getLanguage())));
     }
 
     @Test

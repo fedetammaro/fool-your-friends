@@ -3,6 +3,7 @@ package io.github.fedetammaro.fyf.service;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionDto;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionPageDto;
 import io.github.fedetammaro.fyf.dto.rest.UploadReportDto;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Account;
 import io.github.fedetammaro.fyf.model.Question;
 import io.github.fedetammaro.fyf.repository.AccountRepository;
@@ -78,7 +79,7 @@ class QuestionAdminServiceTest {
 
     @Test
     void importsAFileAndReports() {
-        questionRepository.save(new Question("Vecchia", "a"));
+        questionRepository.save(new Question("Vecchia", "a", Language.it));
         byte[] file = "Nuova @@ b\nvecchia @@ c\n# x\nrotta\nNuova @@ d".getBytes(StandardCharsets.UTF_8);
 
         UploadReportDto report = service.importFile(file);
@@ -108,7 +109,7 @@ class QuestionAdminServiceTest {
 
     @Test
     void deletesAQuestionAlreadySeenByAnAccount() {
-        Question question = questionRepository.save(new Question("Vista", "sì"));
+        Question question = questionRepository.save(new Question("Vista", "sì", Language.it));
         Account account = new Account("lettore", "hash");
         account.getSeenQuestions().add(question);
         accountRepository.save(account);

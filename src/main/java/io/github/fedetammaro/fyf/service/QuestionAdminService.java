@@ -3,6 +3,7 @@ package io.github.fedetammaro.fyf.service;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionDto;
 import io.github.fedetammaro.fyf.dto.rest.AdminQuestionPageDto;
 import io.github.fedetammaro.fyf.dto.rest.UploadReportDto;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Question;
 import io.github.fedetammaro.fyf.repository.QuestionRepository;
 import io.github.fedetammaro.fyf.service.QuestionFileParser.ParseResult;
@@ -55,7 +56,7 @@ public class QuestionAdminService {
         if (existingTexts().contains(normalize(question))) {
             throw new IllegalArgumentException("Questa domanda esiste già");
         }
-        return toDto(questionRepository.save(new Question(question, answer)));
+        return toDto(questionRepository.save(new Question(question, answer, Language.it)));
     }
 
     @Transactional
@@ -67,7 +68,7 @@ public class QuestionAdminService {
         for (ParsedQuestion q : parsed.questions()) {
             // add() also returns false for repetitions within the same file.
             if (known.add(normalize(q.text()))) {
-                questionRepository.save(new Question(q.text(), q.correctAnswer()));
+                questionRepository.save(new Question(q.text(), q.correctAnswer(), Language.it));
                 added++;
             } else {
                 duplicates++;

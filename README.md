@@ -85,7 +85,7 @@ let a proxy or CDN override that header.
 
 ## Question bank
 
-`src/main/resources/questions-seed.txt` contains 25 sample questions. They are
+`src/main/resources/questions-seed-it.txt` and `questions-seed-en.txt` contain 25 sample questions each. They are
 loaded at startup whenever the database has no questions, so if you delete
 *all* of them they come back at the next restart. To add your own, use the
 admin page.

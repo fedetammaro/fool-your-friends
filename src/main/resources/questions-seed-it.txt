@@ -1,4 +1,4 @@
-# Sample question bank for FYF (Fool Your Friends).
+# Italian sample question bank for FYF (Fool Your Friends).
 # Format: question @@ correct answer
 # Written from scratch for this project.
 

@@ -3,6 +3,7 @@ package io.github.fedetammaro.fyf.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.fedetammaro.fyf.dto.rest.CreateGameResponse;
 import io.github.fedetammaro.fyf.dto.rest.JoinGameResponse;
+import io.github.fedetammaro.fyf.model.Language;
 import io.github.fedetammaro.fyf.model.Account;
 import io.github.fedetammaro.fyf.model.AnswerType;
 import io.github.fedetammaro.fyf.model.GameStatus;
@@ -46,7 +47,7 @@ class GameServiceTest {
     void setUp() {
         QuestionRepository questions = mock(QuestionRepository.class);
         when(questions.findAll()).thenReturn(IntStream.rangeClosed(1, 20)
-                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i))
+                .mapToObj(i -> new Question("Domanda " + i + "?", "Verità " + i, Language.it))
                 .collect(Collectors.toList()));
         AuthService auth = mock(AuthService.class);
         Account alice = account(1L, "alice");
